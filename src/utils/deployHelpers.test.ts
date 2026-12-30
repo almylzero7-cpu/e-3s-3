@@ -55,8 +55,11 @@ test('buildAssetUrl resolves public assets for root and GitHub Pages subpaths', 
 });
 
 test('cloudflare worker CORS and response parser helpers work cleanly', () => {
-  const allowed = parseAllowedOrigins('https://almylzero7-cpu.github.io/, http://localhost:3000');
+  const allowed = parseAllowedOrigins(
+    '"\u200Fhttps://ALMYLZERO7-CPU.github.io/e-3s-3/\u200E", http://localhost:3000'
+  );
   assert.equal(isOriginAllowed('https://almylzero7-cpu.github.io', allowed), true);
+  assert.equal(isOriginAllowed('http://localhost:3000', allowed), true);
   assert.equal(isOriginAllowed('https://evil.example.com', allowed), false);
 
   assert.equal(

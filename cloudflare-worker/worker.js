@@ -73,19 +73,36 @@ const LIBYAN_CURRICULUM_KNOWLEDGE = `
 8. Certificate Exam (أسئلة الشهادة — إعداد المعلمة Basmet Farah): 67 سؤالاً (1–37 صح وخطأ، 38–67 اختيار من متعدد).
 `;
 
+function cleanOriginValue(raw) {
+  if (typeof raw !== 'string') return '';
+  const cleaned = raw
+    // Strip BOM and invisible RTL/LTR bidi marks often copied from Arabic chats
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (!cleaned) return '';
+  try {
+    return new URL(cleaned).origin.toLowerCase();
+  } catch {
+    return cleaned.toLowerCase();
+  }
+}
+
 export function parseAllowedOrigins(raw) {
   const cleaned = typeof raw === 'string'
     ? raw
-        .split(',')
-        .map((o) => o.trim().replace(/\/+$/, ''))
+        .split(/[\s,]+/)
+        .map((o) => cleanOriginValue(o))
         .filter(Boolean)
     : [];
   return cleaned.length > 0 ? cleaned : DEFAULT_ALLOWED_ORIGINS;
 }
 
 export function isOriginAllowed(origin, allowedList) {
-  if (!origin) return false;
-  const normalized = origin.trim().replace(/\/+$/, '');
+  const normalized = cleanOriginValue(origin);
+  if (!normalized) return false;
   return allowedList.includes(normalized);
 }
 
@@ -259,8 +276,9 @@ function corsHeaders(origin, allowedList) {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
   };
-  if (origin && isOriginAllowed(origin, allowedList)) {
-    headers['Access-Control-Allow-Origin'] = origin.trim().replace(/\/+$/, '');
+  const cleanOrigin = cleanOriginValue(origin);
+  if (cleanOrigin && isOriginAllowed(cleanOrigin, allowedList)) {
+    headers['Access-Control-Allow-Origin'] = cleanOrigin;
     headers['Vary'] = 'Origin';
     headers['Access-Control-Allow-Methods'] = 'GET,POST,DELETE,OPTIONS';
     headers['Access-Control-Allow-Headers'] = 'Content-Type';
