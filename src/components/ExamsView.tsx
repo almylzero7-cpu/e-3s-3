@@ -110,7 +110,7 @@ export function ExamsView({
   return (
     <div className="space-y-6 view-enter">
       {/* Header — Shows all exam metadata directly, no "Start Exam" gate */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 space-y-5">
+      <div className="rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-teal-700 dark:text-teal-400 font-medium">
@@ -118,17 +118,17 @@ export function ExamsView({
               <span aria-hidden="true">·</span>
               <span className="ltr">{CERTIFICATE_EXAM_TITLE_EN}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-neutral-50">
               {CERTIFICATE_EXAM_TITLE_AR}
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed max-w-2xl">
               {CERTIFICATE_EXAM_SUBTITLE_AR}
             </p>
           </div>
 
           {examSources.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 ml-1">
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-neutral-400 ml-1">
                 <FileImage className="w-3.5 h-3.5" />
                 <span>الصفحات الأصلية:</span>
               </span>
@@ -137,7 +137,7 @@ export function ExamsView({
                   key={src.id}
                   type="button"
                   onClick={() => onOpenSource(src)}
-                  className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600 dark:hover:border-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors cursor-pointer tabular-nums"
+                  className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200 hover:border-teal-600 dark:hover:border-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors cursor-pointer tabular-nums"
                 >
                   ص {idx + 1}
                 </button>
@@ -147,16 +147,16 @@ export function ExamsView({
         </div>
 
         {/* Mode switch + section filters + live counter */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
+        <div className="pt-4 border-t border-slate-100 dark:border-neutral-800 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 w-fit">
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-neutral-800/80 w-fit">
               <button
                 type="button"
                 onClick={() => setMode('take')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   mode === 'take'
-                    ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                    ? 'bg-white dark:bg-neutral-900 text-teal-800 dark:text-neutral-100 shadow-xs'
+                    : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-100'
                 }`}
               >
                 <ClipboardCheck className="w-4 h-4" />
@@ -167,8 +167,8 @@ export function ExamsView({
                 onClick={() => setMode('solutions')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   mode === 'solutions'
-                    ? 'bg-white dark:bg-slate-900 text-teal-800 dark:text-teal-300 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                    ? 'bg-white dark:bg-neutral-900 text-teal-800 dark:text-neutral-100 shadow-xs'
+                    : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-100'
                 }`}
               >
                 <BookOpenCheck className="w-4 h-4" />
@@ -178,14 +178,14 @@ export function ExamsView({
 
             {mode === 'take' && (
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                <span className="text-xs font-medium text-slate-500 dark:text-neutral-400 tabular-nums">
                   أجبت على {answeredCount} من {CERTIFICATE_EXAM_QUESTIONS.length}
                 </span>
                 {result ? (
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 text-xs font-semibold text-slate-800 dark:text-neutral-100 hover:bg-slate-50 dark:hover:bg-neutral-800 cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>إعادة الامتحان</span>
@@ -218,8 +218,8 @@ export function ExamsView({
                 onClick={() => setFilter(tab.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                   filter === tab.id
-                    ? 'border-teal-700 bg-teal-50 text-teal-800 dark:border-teal-400 dark:bg-teal-950/40 dark:text-teal-300'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'
+                    ? 'border-teal-700 bg-teal-50 text-teal-800 dark:border-teal-400 dark:bg-neutral-800/80 dark:text-neutral-100'
+                    : 'border-slate-200 dark:border-neutral-700 text-slate-600 dark:text-neutral-400 hover:border-slate-300 dark:hover:border-neutral-600'
                 }`}
               >
                 {tab.label}
@@ -246,10 +246,10 @@ export function ExamsView({
                 <AlertTriangle className="w-7 h-7 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               )}
               <div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-neutral-100 tabular-nums">
                   النتيجة النهائية: {result.score} / {result.total} ({result.percentage}%)
                 </h2>
-                <p className="text-sm text-slate-700 dark:text-slate-200 mt-1">
+                <p className="text-sm text-slate-700 dark:text-neutral-200 mt-1">
                   {result.percentage >= 85
                     ? 'أداء ممتاز جداً! مستواك في الوحدة الأولى جاهز للامتحان.'
                     : result.percentage >= 65
@@ -262,7 +262,7 @@ export function ExamsView({
               <button
                 type="button"
                 onClick={() => setMode('solutions')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm font-semibold cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-900 dark:text-neutral-100 text-sm font-semibold cursor-pointer whitespace-nowrap"
               >
                 <BookOpenCheck className="w-4 h-4" />
                 <span>عرض الحل الكامل</span>
@@ -270,7 +270,7 @@ export function ExamsView({
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-neutral-100 text-white dark:text-neutral-900 text-sm font-semibold cursor-pointer whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>إعادة الامتحان</span>
@@ -279,11 +279,11 @@ export function ExamsView({
           </div>
 
           {result.weakTopics.length > 0 && (
-            <div className="pt-3 border-t border-slate-200/70 dark:border-slate-700 text-sm">
-              <span className="font-semibold text-slate-800 dark:text-slate-100">
+            <div className="pt-3 border-t border-slate-200/70 dark:border-neutral-700 text-sm">
+              <span className="font-semibold text-slate-800 dark:text-neutral-100">
                 الموضوعات التي تحتاج إلى مراجعة:{' '}
               </span>
-              <span className="text-slate-700 dark:text-slate-300">
+              <span className="text-slate-700 dark:text-neutral-300">
                 {result.weakTopics.join(' · ')}
               </span>
             </div>
@@ -300,12 +300,12 @@ export function ExamsView({
           return (
             <div key={q.id} className="space-y-3">
               {isFirstTf && (
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 pt-1">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100 pt-1">
                   أولاً: أسئلة الصواب والخطأ (1–37)
                 </h2>
               )}
               {isFirstMcq && (
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 pt-4">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100 pt-4">
                   ثانياً: أسئلة الاختيار من متعدد (38–67)
                 </h2>
               )}
@@ -337,9 +337,9 @@ export function ExamsView({
 
       {/* Bottom Submit Action in Take Mode */}
       {mode === 'take' && !result && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            أجبت على <span className="font-semibold tabular-nums text-slate-800 dark:text-slate-100">{answeredCount}</span> من {CERTIFICATE_EXAM_QUESTIONS.length} سؤالاً. يمكنك التسليم في أي وقت ليتم التصحيح وحفظ النتيجة.
+        <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-slate-500 dark:text-neutral-400">
+            أجبت على <span className="font-semibold tabular-nums text-slate-800 dark:text-neutral-100">{answeredCount}</span> من {CERTIFICATE_EXAM_QUESTIONS.length} سؤالاً. يمكنك التسليم في أي وقت ليتم التصحيح وحفظ النتيجة.
           </p>
           <button
             type="button"
@@ -355,10 +355,10 @@ export function ExamsView({
       {/* Attempt History */}
       {progress.quizAttempts.length > 0 && (
         <section className="space-y-3 pt-2">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100">
             سجل محاولاتك السابقة
           </h2>
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] divide-y divide-slate-100 dark:divide-neutral-800">
             {progress.quizAttempts.map((att) => {
               const pct = att.total > 0 ? Math.round((att.score / att.total) * 100) : 0;
               return (
@@ -367,15 +367,15 @@ export function ExamsView({
                   className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100">
                       {att.quizTitle}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
                       {new Date(att.createdAt).toLocaleString('ar-LY')}
                       {att.weakTopics.length > 0 && ` · للمراجعة: ${att.weakTopics.join('، ')}`}
                     </p>
                   </div>
-                  <span className="text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                  <span className="text-sm font-bold tabular-nums text-slate-900 dark:text-neutral-100">
                     {att.score} / {att.total} ({pct}%)
                   </span>
                 </div>

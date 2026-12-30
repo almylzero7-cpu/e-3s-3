@@ -25,15 +25,15 @@ export function SourcesView({ onOpenSource }: SourcesViewProps) {
   return (
     <div className="space-y-6 view-enter">
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-neutral-50">
           أرشيف المصادر والصور الأصلية
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-slate-600 dark:text-neutral-400">
           جميع الصور والصفحات التي أرسلتها محفوظة ومربوطة بالدروس والقواعد لتسهيل المراجعة والتحقق في أي وقت.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 w-fit">
+      <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-neutral-800 w-fit">
         {CATEGORIES.map((c) => (
           <button
             key={c.id}
@@ -41,8 +41,8 @@ export function SourcesView({ onOpenSource }: SourcesViewProps) {
             onClick={() => setCat(c.id)}
             className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
               cat === c.id
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                ? 'bg-white dark:bg-neutral-900 text-slate-900 dark:text-neutral-100 shadow-xs'
+                : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-100'
             }`}
           >
             {c.label}
@@ -56,9 +56,9 @@ export function SourcesView({ onOpenSource }: SourcesViewProps) {
             key={img.id}
             type="button"
             onClick={() => onOpenSource(img)}
-            className="group text-right rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] overflow-hidden hover:border-teal-600/60 dark:hover:border-teal-500/60 transition-all cursor-pointer flex flex-col"
+            className="group text-right rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] overflow-hidden hover:border-teal-600/60 dark:hover:border-teal-500/60 transition-all cursor-pointer flex flex-col"
           >
-            <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-900 overflow-hidden relative flex items-center justify-center">
+            <div className="aspect-[4/3] bg-slate-100 dark:bg-neutral-900 overflow-hidden relative flex items-center justify-center">
               <img
                 src={assetUrl(img.filename)}
                 alt={img.titleAr}
@@ -77,10 +77,10 @@ export function SourcesView({ onOpenSource }: SourcesViewProps) {
               </div>
             </div>
             <div className="p-3.5 space-y-1">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 line-clamp-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-neutral-100 line-clamp-1">
                 {img.titleAr}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 ltr text-right">
+              <p className="text-xs text-slate-500 dark:text-neutral-400 ltr text-right">
                 {img.bookRef}
               </p>
             </div>

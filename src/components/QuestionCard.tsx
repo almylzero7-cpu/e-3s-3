@@ -84,10 +84,10 @@ export function QuestionCard({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 transition-colors">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500 dark:text-slate-400">
+    <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-5 transition-colors">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500 dark:text-neutral-400">
         <div className="flex items-center gap-2">
-          {indexLabel && <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">{indexLabel}</span>}
+          {indexLabel && <span className="font-semibold text-slate-700 dark:text-neutral-200 tabular-nums">{indexLabel}</span>}
           {indexLabel && <span aria-hidden="true">·</span>}
           <span>{question.topic}</span>
           <span aria-hidden="true">·</span>
@@ -122,11 +122,11 @@ export function QuestionCard({
       </div>
 
       {question.promptAr && (
-        <p className="text-sm text-slate-600 dark:text-slate-300 mb-2 leading-relaxed">
+        <p className="text-sm text-slate-600 dark:text-neutral-300 mb-2 leading-relaxed">
           {question.promptAr}
         </p>
       )}
-      <p className="ltr text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 mb-4 leading-relaxed text-left">
+      <p className="ltr text-base sm:text-lg font-semibold text-slate-900 dark:text-neutral-100 mb-4 leading-relaxed text-left">
         {question.promptEn}
       </p>
 
@@ -149,8 +149,8 @@ export function QuestionCard({
                     : isWrongSelected
                     ? 'border-rose-600 bg-rose-50 text-rose-900 dark:border-rose-500 dark:bg-rose-950/40 dark:text-rose-200'
                     : isSelected
-                    ? 'border-teal-700 bg-teal-50 text-teal-950 dark:border-teal-400 dark:bg-teal-950/40 dark:text-teal-100'
-                    : 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 text-slate-800 dark:text-slate-200 hover:border-teal-600 dark:hover:border-teal-500'
+                    ? 'border-teal-700 bg-teal-50 text-teal-950 dark:border-teal-400 dark:bg-neutral-800/80 dark:text-teal-100'
+                    : 'border-slate-200 dark:border-neutral-700 bg-slate-50/60 dark:bg-neutral-900/40 text-slate-800 dark:text-neutral-200 hover:border-teal-600 dark:hover:border-teal-500'
                 }`}
               >
                 <span>{opt}</span>
@@ -176,7 +176,7 @@ export function QuestionCard({
             value={userAnswer}
             onChange={(e) => setUserAnswer(e.target.value)}
             placeholder="Type your answer in English..."
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm font-en text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600/40 focus:border-teal-600 disabled:opacity-75"
+            className="w-full rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-4 py-3 text-sm font-en text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-teal-600/40 focus:border-teal-600 disabled:opacity-75"
           />
         </div>
       )}
@@ -186,10 +186,10 @@ export function QuestionCard({
         <div className="space-y-3">
           <div
             dir="ltr"
-            className="min-h-[52px] rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 p-2.5 flex flex-wrap gap-2 items-center"
+            className="min-h-[52px] rounded-lg border border-dashed border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-900/50 p-2.5 flex flex-wrap gap-2 items-center"
           >
             {selectedTokens.length === 0 ? (
-              <span className="text-xs text-slate-400 dark:text-slate-500 px-1">
+              <span className="text-xs text-slate-400 dark:text-neutral-500 px-1">
                 Click the words below in the correct order...
               </span>
             ) : (
@@ -221,8 +221,8 @@ export function QuestionCard({
                   onClick={() => handleTokenAdd(word, idx)}
                   className={`px-3 py-1.5 rounded-md border text-sm font-en font-medium transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-default ${
                     used
-                      ? 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-400'
-                      : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:border-teal-600'
+                      ? 'border-slate-200 dark:border-neutral-800 bg-slate-100 dark:bg-neutral-900 text-slate-400'
+                      : 'border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-800 dark:text-neutral-100 hover:border-teal-600'
                   }`}
                 >
                   {word}
@@ -241,7 +241,7 @@ export function QuestionCard({
               type="button"
               disabled={!effectiveAnswerForCheck.trim()}
               onClick={handleCheck}
-              className="px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              className="px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:bg-slate-300 dark:disabled:bg-neutral-700 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
             >
               تحقق من الإجابة
             </button>
@@ -249,7 +249,7 @@ export function QuestionCard({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>حاول مجدداً</span>
@@ -291,9 +291,9 @@ export function QuestionCard({
               </>
             )}
           </div>
-          <p className="leading-relaxed text-slate-700 dark:text-slate-200">{question.explanationAr}</p>
+          <p className="leading-relaxed text-slate-700 dark:text-neutral-200">{question.explanationAr}</p>
           {question.stepsAr && question.stepsAr.length > 0 && (
-            <ol className="mt-2 space-y-1 list-decimal list-inside text-xs text-slate-600 dark:text-slate-300">
+            <ol className="mt-2 space-y-1 list-decimal list-inside text-xs text-slate-600 dark:text-neutral-300">
               {question.stepsAr.map((s, i) => (
                 <li key={i}>{s}</li>
               ))}

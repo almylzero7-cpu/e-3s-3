@@ -103,19 +103,19 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
   return (
     <div className="space-y-8 view-enter">
       {/* Main Hero Overview Card */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8">
+      <section className="rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-6 sm:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8 space-y-4">
             <p className="text-xs font-medium text-teal-700 dark:text-teal-400">
               منصة تعليمية لسنة ثالثة · الوحدة الأولى
             </p>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 leading-tight [text-wrap:balance]">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-neutral-50 leading-tight [text-wrap:balance]">
               سنة ثالثة علمي
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-neutral-300 leading-relaxed max-w-2xl">
               منصة تعليمية لسنة ثالثة مبنية على محتوى كتاب الحصة وكتاب الواجب والملفات الرسمية. ادرس بخطوات هادئة، افهم القواعد بعمق، وتدرّب على أسئلة الشهادة قبل الامتحان النهائي.
             </p>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-500 dark:text-neutral-400">
               من إعداد وبرمجة أويس العباس الحواسي
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -134,7 +134,7 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('exams')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-800 dark:text-neutral-100 hover:bg-slate-50 dark:hover:bg-neutral-800 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>أسئلة الشهادة</span>
               </button>
@@ -142,7 +142,7 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
           </div>
 
           {/* Progress Ring */}
-          <div className="lg:col-span-4 flex items-center lg:justify-end gap-5 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-r border-slate-100 dark:border-slate-800/80 lg:pr-8">
+          <div className="lg:col-span-4 flex items-center lg:justify-end gap-5 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-r border-slate-100 dark:border-neutral-800/80 lg:pr-8">
             <div className="relative w-24 h-24 shrink-0">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
                 <circle
@@ -152,7 +152,7 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="8"
-                  className="text-slate-100 dark:text-slate-800"
+                  className="text-slate-100 dark:text-neutral-800"
                 />
                 <circle
                   cx="48"
@@ -168,20 +168,20 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
                 />
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                <span className="text-xl font-bold text-slate-900 dark:text-neutral-100 tabular-nums">
                   {stats.overallPercent}%
                 </span>
               </div>
             </div>
             <div className="space-y-1.5 text-sm">
-              <p className="font-semibold text-slate-900 dark:text-slate-100">نسبة إنجاز الوحدة</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <p className="font-semibold text-slate-900 dark:text-neutral-100">نسبة إنجاز الوحدة</p>
+              <p className="text-xs text-slate-500 dark:text-neutral-400 tabular-nums">
                 الدروس: {stats.lessonsCompleted} من {LESSONS.length}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-neutral-400 tabular-nums">
                 القواعد: {stats.grammarCompleted} من {GRAMMAR_RULES.length}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-neutral-400 tabular-nums">
                 أخطاء للمراجعة: {stats.unresolvedMistakes}
               </p>
             </div>
@@ -215,7 +215,7 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
 
       {/* Main Navigation Grid */}
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">أقسام المنصة</h2>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100">أقسام المنصة</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {sectionCards.map((card) => {
             const Icon = card.icon;
@@ -224,16 +224,16 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
                 key={card.id}
                 type="button"
                 onClick={() => onNavigate(card.id)}
-                className="group text-right rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 hover:border-teal-600/60 dark:hover:border-teal-500/60 transition-all cursor-pointer flex flex-col justify-between gap-4"
+                className="group text-right rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-5 hover:border-teal-600/60 dark:hover:border-teal-500/60 transition-all cursor-pointer flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-teal-700 dark:text-teal-400 group-hover:bg-teal-700 group-hover:text-white dark:group-hover:bg-teal-500 dark:group-hover:text-slate-950 transition-colors">
+                  <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-neutral-800 flex items-center justify-center text-teal-700 dark:text-teal-400 group-hover:bg-teal-700 group-hover:text-white dark:group-hover:bg-teal-500 dark:group-hover:text-slate-950 transition-colors">
                     <Icon className="w-4.5 h-4.5" />
                   </div>
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-neutral-100">
                     {card.titleAr}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-500 dark:text-neutral-400 leading-relaxed">
                     {card.subtitleAr}
                   </p>
                 </div>
@@ -250,7 +250,7 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
       {recentAttempts.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">آخر نتائج الاختبارات</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100">آخر نتائج الاختبارات</h2>
             <button
               type="button"
               onClick={() => onNavigate('exams')}
@@ -259,21 +259,21 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
               عرض الكل
             </button>
           </div>
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] divide-y divide-slate-100 dark:divide-neutral-800">
             {recentAttempts.map((att) => {
               const pct = att.total > 0 ? Math.round((att.score / att.total) * 100) : 0;
               return (
                 <div key={att.id} className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{att.quizTitle}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-sm font-medium text-slate-900 dark:text-neutral-100">{att.quizTitle}</p>
+                    <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
                       {new Date(att.createdAt).toLocaleDateString('ar-LY')}
                       {att.weakTopics.length > 0 && ` · للمراجعة: ${att.weakTopics.join('، ')}`}
                     </p>
                   </div>
-                  <div className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <div className="text-sm font-semibold tabular-nums text-slate-900 dark:text-neutral-100">
                     {att.score} / {att.total}{' '}
-                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">({pct}%)</span>
+                    <span className="text-xs font-normal text-slate-500 dark:text-neutral-400">({pct}%)</span>
                   </div>
                 </div>
               );

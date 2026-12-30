@@ -58,12 +58,12 @@ export default function App() {
   const [sourceModalImage, setSourceModalImage] = useState<SourceImage | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  // Dark / Light mode
+  // Dark / Light mode (defaults to calm dark AI workspace theme)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('itqan_theme') === 'dark';
+      return localStorage.getItem('itqan_theme') !== 'light';
     } catch {
-      return false;
+      return true;
     }
   });
 
@@ -240,19 +240,19 @@ export default function App() {
   const stats = calculateOverallProgress(progress, LESSONS.length, GRAMMAR_RULES.length);
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F6F8FA] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F6F8FA] dark:bg-[#171717] text-[#0F172A] dark:text-[#ECECEC]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] sticky top-0 h-screen">
-        <div className="px-5 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-l border-slate-200 dark:border-neutral-800/80 bg-white dark:bg-[#0F0F0F] sticky top-0 h-screen">
+        <div className="px-5 py-5 border-b border-slate-100 dark:border-neutral-800 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => handleNavigate('dashboard')}
             className="text-right cursor-pointer"
           >
-            <span className="block text-base font-bold text-slate-900 dark:text-slate-50 whitespace-nowrap">
+            <span className="block text-base font-bold text-slate-900 dark:text-neutral-50 whitespace-nowrap">
               سنة ثالثة علمي
             </span>
-            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="block text-[11px] text-slate-500 dark:text-neutral-400">
               منصة تعليمية لسنة ثالثة
             </span>
           </button>
@@ -269,8 +269,8 @@ export default function App() {
                 onClick={() => handleNavigate(item.id)}
                 className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
+                    ? 'bg-teal-50 text-teal-800 dark:bg-neutral-800/90 dark:text-neutral-100'
+                    : 'text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800/60 hover:text-slate-900 dark:hover:text-neutral-100'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -288,15 +288,15 @@ export default function App() {
         </nav>
 
         {/* Sidebar footer progress + theme switch */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <div className="p-4 border-t border-slate-100 dark:border-neutral-800 space-y-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400">تقدم الوحدة الأولى</span>
-              <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+              <span className="text-slate-500 dark:text-neutral-400">تقدم الوحدة الأولى</span>
+              <span className="font-semibold text-slate-900 dark:text-neutral-100 tabular-nums">
                 {stats.overallPercent}%
               </span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-neutral-800 overflow-hidden">
               <div
                 className="h-full bg-teal-700 dark:bg-teal-400 transition-all duration-300"
                 style={{ width: `${stats.overallPercent}%` }}
@@ -307,25 +307,25 @@ export default function App() {
           <button
             type="button"
             onClick={() => setDarkMode((d) => !d)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors cursor-pointer whitespace-nowrap"
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             <span>{darkMode ? 'الوضع الفاتح' : 'الوضع الليلي'}</span>
           </button>
 
-          <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+          <p className="text-[11px] text-center text-slate-500 dark:text-neutral-400 leading-relaxed pt-1">
             من إعداد وبرمجة أويس العباس الحواسي
           </p>
         </div>
       </aside>
 
       {/* Mobile Top Bar (compact single row, well under 15% sticky cap) */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 px-4 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#111A2E]/95 backdrop-blur-xs flex items-center justify-between gap-4">
+      <header className="lg:hidden sticky top-0 z-30 h-14 px-4 border-b border-slate-200 dark:border-neutral-800/80 bg-white/95 dark:bg-[#0F0F0F]/95 backdrop-blur-xs flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
           aria-label="فتح القائمة"
-          className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          className="p-2 rounded-lg text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -333,7 +333,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => handleNavigate('dashboard')}
-          className="text-base font-bold text-slate-900 dark:text-slate-50 whitespace-nowrap cursor-pointer"
+          className="text-base font-bold text-slate-900 dark:text-neutral-50 whitespace-nowrap cursor-pointer"
         >
           سنة ثالثة علمي
         </button>
@@ -342,7 +342,7 @@ export default function App() {
           type="button"
           onClick={() => setDarkMode((d) => !d)}
           aria-label={darkMode ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الليلي'}
-          className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          className="p-2 rounded-lg text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 cursor-pointer"
         >
           {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
         </button>
@@ -358,16 +358,16 @@ export default function App() {
           aria-label="قائمة التنقل"
         >
           <div
-            className="w-72 max-w-[82vw] h-full bg-white dark:bg-[#111A2E] border-l border-slate-200 dark:border-slate-800 flex flex-col"
+            className="w-72 max-w-[82vw] h-full bg-white dark:bg-[#0F0F0F] border-l border-slate-200 dark:border-neutral-800/80 flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-4 h-14 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="font-bold text-slate-900 dark:text-slate-50">سنة ثالثة علمي</span>
+            <div className="px-4 h-14 border-b border-slate-200 dark:border-neutral-800 flex items-center justify-between">
+              <span className="font-bold text-slate-900 dark:text-neutral-50">سنة ثالثة علمي</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="إغلاق القائمة"
-                className="p-2 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer"
+                className="p-2 rounded-lg text-slate-600 dark:text-neutral-300 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -383,8 +383,8 @@ export default function App() {
                     onClick={() => handleNavigate(item.id)}
                     className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium cursor-pointer ${
                       active
-                        ? 'bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-teal-50 text-teal-800 dark:bg-neutral-800/90 dark:text-neutral-100'
+                        : 'text-slate-700 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -395,9 +395,9 @@ export default function App() {
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <div className="p-4 border-t border-slate-200 dark:border-neutral-800 space-y-1.5 text-xs text-slate-500 dark:text-neutral-400">
               <div>
-                نسبة الإنجاز: <strong className="tabular-nums text-slate-900 dark:text-slate-100">{stats.overallPercent}%</strong>
+                نسبة الإنجاز: <strong className="tabular-nums text-slate-900 dark:text-neutral-100">{stats.overallPercent}%</strong>
               </div>
               <p className="text-[11px]">من إعداد وبرمجة أويس العباس الحواسي</p>
             </div>
@@ -410,10 +410,18 @@ export default function App() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {apiError && (
             <div
-              role="alert"
-              className="mb-5 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200"
+              role="status"
+              className="mb-5 rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] px-4 py-2.5 text-xs text-slate-600 dark:text-neutral-300 flex items-center justify-between gap-3"
             >
-              {apiError}
+              <span>{apiError}</span>
+              <button
+                type="button"
+                onClick={() => setApiError(null)}
+                aria-label="إخفاء التنبيه"
+                className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-neutral-100 cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
 
@@ -475,10 +483,10 @@ export default function App() {
           {section === 'tutor' && (
             <div className="space-y-4 view-enter">
               <div className="space-y-1">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-neutral-50">
                   المدرس الخصوصي الذكي
                 </h1>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-sm text-slate-600 dark:text-neutral-400">
                   اسأل عن أي قاعدة أو درس أو سؤال في الوحدة الأولى. يعتمد المساعد حصراً على المحتوى التعليمي المرسل ويوضح أي معلومة إضافية من خارج المنهج.
                 </p>
               </div>
@@ -494,9 +502,9 @@ export default function App() {
             <SourcesView onOpenSource={setSourceModalImage} />
           )}
 
-          <footer className="mt-10 pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <footer className="mt-10 pt-5 border-t border-slate-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-neutral-400">
             <span>سنة ثالثة علمي · منصة تعليمية لسنة ثالثة</span>
-            <span className="font-medium text-slate-600 dark:text-slate-300">
+            <span className="font-medium text-slate-600 dark:text-neutral-300">
               من إعداد وبرمجة أويس العباس الحواسي
             </span>
           </footer>

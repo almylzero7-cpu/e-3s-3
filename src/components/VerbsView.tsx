@@ -34,10 +34,10 @@ export function VerbsView() {
     <div className="space-y-6 view-enter">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-neutral-50">
             جداول تصريف الأفعال المنتظمة والشاذة
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-neutral-400">
             مجمّعة بالكامل من الجداول الخمسة المرفقة ({VERBS.length} فعلاً) مع البحث بالعربية أو الإنجليزية.
           </p>
         </div>
@@ -62,16 +62,16 @@ export function VerbsView() {
             <button
               type="button"
               onClick={() => setDrillVerbIdx(null)}
-              className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
+              className="text-xs text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-neutral-200 cursor-pointer"
             >
               إغلاق
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="ltr text-lg font-bold font-mono-code text-slate-900 dark:text-slate-100 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span className="ltr text-lg font-bold font-mono-code text-slate-900 dark:text-neutral-100 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800">
               {drillVerb.base}
             </span>
-            <span className="text-sm text-slate-600 dark:text-slate-300">({drillVerb.ar})</span>
+            <span className="text-sm text-slate-600 dark:text-neutral-300">({drillVerb.ar})</span>
             <input
               type="text"
               dir="ltr"
@@ -79,7 +79,7 @@ export function VerbsView() {
               onChange={(e) => setPastGuess(e.target.value)}
               disabled={drillChecked}
               placeholder="Write past form..."
-              className="flex-1 min-w-[180px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-en text-slate-900 dark:text-slate-100"
+              className="flex-1 min-w-[180px] rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm font-en text-slate-900 dark:text-neutral-100"
             />
             {!drillChecked ? (
               <button
@@ -94,7 +94,7 @@ export function VerbsView() {
               <button
                 type="button"
                 onClick={startRandomDrill}
-                className="px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-slate-900 dark:bg-neutral-100 text-white dark:text-neutral-900 text-sm font-semibold cursor-pointer"
               >
                 فعل آخر
               </button>
@@ -121,9 +121,9 @@ export function VerbsView() {
       )}
 
       {/* Important notes from source images */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-4 space-y-1.5">
-        <p className="text-xs font-bold text-slate-700 dark:text-slate-200">ملاحظات مهمة من الجداول الأصلية:</p>
-        <ul className="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1 leading-relaxed">
+      <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-4 space-y-1.5">
+        <p className="text-xs font-bold text-slate-700 dark:text-neutral-200">ملاحظات مهمة من الجداول الأصلية:</p>
+        <ul className="list-disc list-inside text-xs text-slate-600 dark:text-neutral-300 space-y-1 leading-relaxed">
           {VERB_NOTES_AR.map((n, i) => (
             <li key={i}>{n}</li>
           ))}
@@ -143,11 +143,11 @@ export function VerbsView() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث عن فعل بالعربية أو الإنجليزية (مثال: break أو يكتب)..."
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111A2E] pr-9 pl-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600/40"
+            className="w-full rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#212121] pr-9 pl-3 py-2 text-sm text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-teal-600/40"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 shrink-0">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-neutral-800 shrink-0">
           {(
             [
               { id: 'all', label: 'الكل' },
@@ -161,8 +161,8 @@ export function VerbsView() {
               onClick={() => setTypeFilter(tab.id)}
               className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 typeFilter === tab.id
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                  ? 'bg-white dark:bg-neutral-900 text-slate-900 dark:text-neutral-100 shadow-xs'
+                  : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-100'
               }`}
             >
               {tab.label}
@@ -172,30 +172,30 @@ export function VerbsView() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E]">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121]">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-right">
+          <thead className="bg-slate-50 dark:bg-neutral-900/70 border-b border-slate-200 dark:border-neutral-800 text-right">
             <tr>
-              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">مصدر الفعل (Base)</th>
-              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">الماضي (Past)</th>
-              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">التصريف الثالث (P.P.)</th>
-              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">المعنى</th>
-              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">النوع</th>
+              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-neutral-200">مصدر الفعل (Base)</th>
+              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-neutral-200">الماضي (Past)</th>
+              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-neutral-200">التصريف الثالث (P.P.)</th>
+              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-neutral-200">المعنى</th>
+              <th className="px-4 py-3 font-semibold text-slate-700 dark:text-neutral-200">النوع</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
             {filtered.map((v) => (
-              <tr key={v.base} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors">
-                <td className="px-4 py-2.5 font-mono-code font-semibold text-slate-900 dark:text-slate-100 ltr text-right">
+              <tr key={v.base} className="hover:bg-slate-50/70 dark:hover:bg-neutral-800/30 transition-colors">
+                <td className="px-4 py-2.5 font-mono-code font-semibold text-slate-900 dark:text-neutral-100 ltr text-right">
                   {v.base}
                 </td>
                 <td className="px-4 py-2.5 font-mono-code text-sky-800 dark:text-sky-300 ltr text-right">
                   {v.past}
                 </td>
-                <td className="px-4 py-2.5 font-mono-code text-slate-700 dark:text-slate-300 ltr text-right">
+                <td className="px-4 py-2.5 font-mono-code text-slate-700 dark:text-neutral-300 ltr text-right">
                   {v.pp}
                 </td>
-                <td className="px-4 py-2.5 text-slate-700 dark:text-slate-200">
+                <td className="px-4 py-2.5 text-slate-700 dark:text-neutral-200">
                   {v.ar}
                   {v.noteAr && (
                     <span className="block text-[11px] text-amber-700 dark:text-amber-400">
@@ -203,7 +203,7 @@ export function VerbsView() {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">
+                <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-neutral-400">
                   {v.type === 'irregular' ? 'شاذ' : 'منتظم'}
                 </td>
               </tr>
@@ -211,7 +211,7 @@ export function VerbsView() {
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <p className="text-center text-sm text-slate-500 dark:text-slate-400 py-8">
+          <p className="text-center text-sm text-slate-500 dark:text-neutral-400 py-8">
             لم يتم العثور على أفعال مطابقة لبحثك.
           </p>
         )}

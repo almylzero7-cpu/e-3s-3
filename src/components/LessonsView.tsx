@@ -60,8 +60,8 @@ export function LessonsView({
     return (
       <div className="space-y-6 view-enter">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">الدروس التفاعلية</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-neutral-50">الدروس التفاعلية</h1>
+          <p className="text-sm text-slate-600 dark:text-neutral-400">
             الوحدة الأولى: الصحة والحياة اليومية — اختر درساً لتبدأ التعلم المتدرج خطوة بخطوة.
           </p>
         </div>
@@ -75,10 +75,10 @@ export function LessonsView({
                 key={lesson.id}
                 type="button"
                 onClick={() => openLesson(lesson.id)}
-                className="text-right rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 hover:border-teal-600/60 dark:hover:border-teal-500/60 transition-all cursor-pointer flex flex-col justify-between gap-4"
+                className="text-right rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-5 hover:border-teal-600/60 dark:hover:border-teal-500/60 transition-all cursor-pointer flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-neutral-400">
                     <span>
                       الدرس {lesson.number} · <span className="ltr">{lesson.bookRef}</span>
                     </span>
@@ -89,17 +89,17 @@ export function LessonsView({
                       </span>
                     )}
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100">
                     {lesson.titleAr}
                   </h2>
                   <p className="ltr text-right text-sm font-medium text-teal-700 dark:text-teal-400">
                     Lesson {lesson.number}: {lesson.titleEn}
                   </p>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed">
                     {lesson.summaryAr}
                   </p>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400 pt-2 border-t border-slate-100 dark:border-neutral-800">
                   <span className="tabular-nums">
                     {lesson.steps.length} خطوات تعليمية · اختبار قصير
                   </span>
@@ -152,7 +152,7 @@ export function LessonsView({
         <button
           type="button"
           onClick={() => setSelectedLessonId('')}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-neutral-300 hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
           <span>العودة إلى قائمة الدروس</span>
@@ -163,7 +163,7 @@ export function LessonsView({
             <button
               type="button"
               onClick={() => onOpenSource(linkedSources[0])}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 cursor-pointer whitespace-nowrap"
             >
               <FileImage className="w-3.5 h-3.5" />
               <span>عرض المصدر الأصلي</span>
@@ -187,20 +187,20 @@ export function LessonsView({
       </div>
 
       {/* Lesson header + progress stepper */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 sm:p-6 space-y-4">
+      <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <p className="text-xs text-slate-500 dark:text-neutral-400 mb-1">
               الوحدة الأولى · الدرس {activeLesson.number} · <span className="ltr">{activeLesson.bookRef}</span>
             </p>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-neutral-50">
               {activeLesson.titleAr}{' '}
               <span className="ltr text-base font-medium text-teal-700 dark:text-teal-400 mr-1">
                 ({activeLesson.titleEn})
               </span>
             </h1>
           </div>
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+          <span className="text-xs font-medium text-slate-500 dark:text-neutral-400 tabular-nums">
             {showFinalQuiz
               ? 'الاختبار النهائي للدرس'
               : `الخطوة ${stepIndex + 1} من ${activeLesson.steps.length}`}
@@ -221,8 +221,8 @@ export function LessonsView({
                 !showFinalQuiz && idx === stepIndex
                   ? 'bg-teal-700 text-white dark:bg-teal-600'
                   : idx < stepIndex || showFinalQuiz
-                  ? 'bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-300'
-                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                  ? 'bg-teal-50 text-teal-800 dark:bg-neutral-800/90 dark:text-neutral-100'
+                  : 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-400'
               }`}
             >
               {idx + 1}. {s.titleAr}
@@ -234,7 +234,7 @@ export function LessonsView({
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showFinalQuiz
                 ? 'bg-teal-700 text-white dark:bg-teal-600'
-                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                : 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-400'
             }`}
           >
             اختبار الدرس
@@ -245,17 +245,17 @@ export function LessonsView({
       {/* Body */}
       {!showFinalQuiz ? (
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 space-y-5">
+          <div className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-6 space-y-5">
             <div className="space-y-1">
               <p className="ltr text-right text-xs font-medium text-teal-700 dark:text-teal-400">
                 {currentStep.titleEn}
               </p>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-neutral-100">
                 {currentStep.titleAr}
               </h2>
             </div>
 
-            <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-700 dark:text-neutral-200 leading-relaxed">
               {currentStep.bodyAr}
             </p>
 
@@ -265,23 +265,23 @@ export function LessonsView({
                 {currentStep.tableGroups.map((group) => (
                   <div
                     key={group.categoryEn}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+                    className="rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden"
                   >
-                    <div className="bg-slate-50 dark:bg-slate-900/70 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <div className="bg-slate-50 dark:bg-neutral-900/70 px-4 py-2.5 border-b border-slate-200 dark:border-neutral-800 flex items-center justify-between">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-neutral-100">
                         {group.categoryAr}
                       </span>
                       <span className="ltr text-xs font-medium text-teal-700 dark:text-teal-400">
                         {group.categoryEn}
                       </span>
                     </div>
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <div className="divide-y divide-slate-100 dark:divide-neutral-800">
                       {group.items.map((item) => (
                         <div key={item.en} className="px-4 py-2.5 flex items-center justify-between text-sm">
-                          <span className="ltr font-semibold text-slate-900 dark:text-slate-100">
+                          <span className="ltr font-semibold text-slate-900 dark:text-neutral-100">
                             {item.en}
                           </span>
-                          <span className="text-slate-600 dark:text-slate-300">{item.ar}</span>
+                          <span className="text-slate-600 dark:text-neutral-300">{item.ar}</span>
                         </div>
                       ))}
                     </div>
@@ -296,12 +296,12 @@ export function LessonsView({
                 {currentStep.bullets.map((b, i) => (
                   <div
                     key={i}
-                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-4 space-y-1"
+                    className="rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/40 p-4 space-y-1"
                   >
-                    <p className="ltr text-left text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <p className="ltr text-left text-sm font-semibold text-slate-900 dark:text-neutral-100">
                       {b.en}
                     </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{b.ar}</p>
+                    <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed">{b.ar}</p>
                   </div>
                 ))}
               </div>
@@ -309,13 +309,13 @@ export function LessonsView({
 
             {/* Examples */}
             {currentStep.examples && (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+              <div className="divide-y divide-slate-100 dark:divide-neutral-800 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden">
                 {currentStep.examples.map((ex, i) => (
-                  <div key={i} className="p-4 space-y-1 bg-white dark:bg-[#111A2E]">
-                    <p className="ltr text-left text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100">
+                  <div key={i} className="p-4 space-y-1 bg-white dark:bg-[#212121]">
+                    <p className="ltr text-left text-sm sm:text-base font-medium text-slate-900 dark:text-neutral-100">
                       {ex.en}
                     </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-300">{ex.ar}</p>
+                    <p className="text-sm text-slate-600 dark:text-neutral-300">{ex.ar}</p>
                   </div>
                 ))}
               </div>
@@ -332,7 +332,7 @@ export function LessonsView({
           {/* Inline comprehension question */}
           {currentStep.checkQuestion && (
             <div className="space-y-2.5">
-              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-neutral-200">
                 سؤال سريع للتأكد من الفهم:
               </h3>
               <QuestionCard
@@ -360,7 +360,7 @@ export function LessonsView({
 
           {/* Source pages strip */}
           {linkedSources.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-neutral-400">
               <span>صفحات المنهج المرتبطة:</span>
               {linkedSources.map((src) => (
                 <button
@@ -381,7 +381,7 @@ export function LessonsView({
               type="button"
               onClick={handlePrev}
               disabled={stepIndex === 0}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
             >
               <ChevronRight className="w-4 h-4" />
               <span>السابق</span>
@@ -426,7 +426,7 @@ export function LessonsView({
             <button
               type="button"
               onClick={handlePrev}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 text-sm font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
               <span>العودة للشرح</span>

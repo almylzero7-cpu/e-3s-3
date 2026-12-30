@@ -32,6 +32,7 @@ export function TutorPanel({
   const [loading, setLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<'offline' | 'error' | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -74,6 +75,7 @@ export function TutorPanel({
     if (!content || loading) return;
 
     setError(null);
+    setErrorKind(null);
     setLoading(true);
     if (!textToSend) setInput('');
 
@@ -95,19 +97,20 @@ export function TutorPanel({
       const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
       const data = isJson ? await res.json() : null;
       if (!res.ok) {
-        const fallbackError =
-          res.status === 404 || !isJson
-            ? 'خدمة المدرس الذكي غير مربوطة بخادم خلفي حالياً. يرجى نشر الخادم الخلفي وضبط المتغير VITE_API_BASE_URL في إعدادات GitHub Actions.'
-            : 'حدث خطأ أثناء الاتصال بالمدرس الذكي.';
-        setError(data?.error || fallbackError);
+        if (res.status === 404 || !isJson) {
+          setErrorKind('offline');
+          setError('المدرس الذكي بانتظار ربط الخادم الخلفي لتشغيل المحادثات.');
+        } else {
+          setErrorKind('error');
+          setError(data?.error || 'حدث خطأ أثناء الاتصال بالمدرس الذكي.');
+        }
         // Remove optimistic user message if request failed
         setMessages((prev) => prev.slice(0, -1));
         return;
       }
       if (!data) {
-        setError(
-          'خدمة المدرس الذكي غير مربوطة بخادم خلفي حالياً. يرجى نشر الخادم الخلفي وضبط المتغير VITE_API_BASE_URL في إعدادات GitHub Actions.'
-        );
+        setErrorKind('offline');
+        setError('المدرس الذكي بانتظار ربط الخادم الخلفي لتشغيل المحادثات.');
         setMessages((prev) => prev.slice(0, -1));
         return;
       }
@@ -117,7 +120,8 @@ export function TutorPanel({
         setMessages((prev) => [...prev, { role: 'assistant', content: data.reply }]);
       }
     } catch {
-      setError('تعذر الاتصال بالخادم. تأكد من اتصالك وحاول مجدداً.');
+      setErrorKind('error');
+      setError('تعذر الاتصال بالخادم حالياً. تأكد من اتصالك وحاول مجدداً.');
       setMessages((prev) => prev.slice(0, -1));
     } finally {
       setLoading(false);
@@ -159,17 +163,17 @@ export function TutorPanel({
 
   return (
     <div
-      className={`flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] overflow-hidden ${
+      className={`flex flex-col rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] overflow-hidden ${
         compact ? 'h-full' : 'min-h-[620px] max-h-[78vh]'
       }`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/50">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-neutral-100 truncate">
             المدرس الذكي — {contextLabelAr}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+          <p className="text-xs text-slate-500 dark:text-neutral-400 truncate">
             المنهج الليبي · تبديل تلقائي بين النماذج عند الضغط
           </p>
         </div>
@@ -180,7 +184,7 @@ export function TutorPanel({
               onClick={handleClear}
               aria-label="مسح المحادثة"
               title="مسح المحادثة"
-              className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-200/60 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -190,7 +194,7 @@ export function TutorPanel({
               type="button"
               onClick={onClose}
               aria-label="إغلاق المدرس الذكي"
-              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 dark:text-neutral-400 dark:hover:text-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -207,10 +211,10 @@ export function TutorPanel({
           </div>
         ) : messages.length === 0 ? (
           <div className="py-8 text-center space-y-3">
-            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+            <p className="text-sm font-medium text-slate-800 dark:text-neutral-200">
               مرحباً بك! أنا مدرسك الخصوصي للغة الإنجليزية.
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-slate-500 dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
               اسألني عن أي قاعدة، أو فقرة، أو حل تمرين في المنهج الليبي المرسل وسأشرح لك خطوة بخطوة. إذا سألت عن معلومة من خارج المنهج سأوضح لك ذلك بصراحة.
             </p>
           </div>
@@ -221,10 +225,10 @@ export function TutorPanel({
               className={`flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}`}
             >
               <div
-                className={`max-w-[88%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+                className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                   m.role === 'user'
-                    ? 'bg-teal-700 text-white dark:bg-teal-600'
-                    : 'bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700'
+                    ? 'bg-teal-700 text-white dark:bg-[#2F2F2F] dark:text-[#ECECEC]'
+                    : 'bg-slate-100 dark:bg-transparent text-slate-900 dark:text-[#ECECEC] border border-slate-200/70 dark:border-neutral-800/80'
                 }`}
               >
                 {m.content}
@@ -235,17 +239,35 @@ export function TutorPanel({
 
         {loading && (
           <div className="flex justify-end">
-            <div className="inline-flex items-center gap-2 rounded-xl px-4 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm">
+            <div className="inline-flex items-center gap-2 rounded-2xl px-4 py-3 bg-slate-100 dark:bg-[#2A2A2A] text-slate-600 dark:text-neutral-300 text-sm">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>يكتب الشرح...</span>
             </div>
           </div>
         )}
 
-        {error && (
+        {error && errorKind === 'offline' && (
+          <div
+            role="status"
+            className="rounded-xl border border-slate-200 dark:border-neutral-700/80 bg-slate-50 dark:bg-[#2A2A2A]/70 p-4 text-xs leading-relaxed space-y-1.5"
+          >
+            <p className="font-semibold text-slate-900 dark:text-neutral-100">
+              {error}
+            </p>
+            <p className="text-slate-600 dark:text-neutral-300">
+              جميع الدروس والقواعد والنصوص وأسئلة الشهادة (67 سؤالاً) متاحة وتعمل الآن بشكل كامل.
+            </p>
+            <p className="text-slate-500 dark:text-neutral-400">
+              لصاحب الموقع: انشر الخادم عبر ملف render.yaml ثم أضف رابطه في متغير{' '}
+              <span className="ltr font-mono-code">VITE_API_BASE_URL</span> داخل إعدادات GitHub Actions.
+            </p>
+          </div>
+        )}
+
+        {error && errorKind !== 'offline' && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-800 dark:text-rose-200"
+            className="flex items-start gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-800 dark:text-rose-200"
           >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -255,7 +277,7 @@ export function TutorPanel({
       </div>
 
       {/* Quick actions + input */}
-      <div className="border-t border-slate-200 dark:border-slate-800 p-3 bg-slate-50/60 dark:bg-slate-900/40 space-y-2.5">
+      <div className="border-t border-slate-200 dark:border-neutral-800 p-3 bg-slate-50/60 dark:bg-neutral-900/40 space-y-2.5">
         <div className="flex flex-wrap gap-1.5">
           {quickActions.map((qa) => {
             const Icon = qa.icon;
@@ -265,7 +287,7 @@ export function TutorPanel({
                 type="button"
                 disabled={loading}
                 onClick={() => sendMessage(qa.prompt, qa.mode)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600 dark:hover:border-teal-400 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs font-medium text-slate-700 dark:text-neutral-200 hover:border-teal-600 dark:hover:border-teal-400 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <Icon className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                 <span>{qa.label}</span>
@@ -290,13 +312,13 @@ export function TutorPanel({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="اكتب سؤالك بالعربية أو الإنجليزية..."
-            className="flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600/40 focus:border-teal-600"
+            className="flex-1 min-w-0 rounded-2xl border border-slate-300 dark:border-neutral-700 bg-white dark:bg-[#2A2A2A] px-4 py-2.5 text-sm text-slate-900 dark:text-[#ECECEC] dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-teal-600/35 focus:border-teal-600 dark:focus:border-neutral-500"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
             aria-label="إرسال السؤال"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-teal-700 hover:bg-teal-800 dark:bg-[#ECECEC] dark:hover:bg-white dark:text-[#171717] disabled:bg-slate-300 dark:disabled:bg-neutral-700 dark:disabled:text-neutral-400 text-white text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0 whitespace-nowrap"
           >
             <Send className="w-4 h-4" />
             <span className="hidden sm:inline">إرسال</span>

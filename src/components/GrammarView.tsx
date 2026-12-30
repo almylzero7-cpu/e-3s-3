@@ -64,8 +64,8 @@ export function GrammarView({
     return (
       <div className="space-y-6 view-enter">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">قواعد اللغة الإنجليزية</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-neutral-50">قواعد اللغة الإنجليزية</h1>
+          <p className="text-sm text-slate-600 dark:text-neutral-400">
             لكل قاعدة صفحة مستقلة تشمل الشرح العربي، القوانين، الأمثلة المترجمة، الأخطاء الشائعة، واختباراً قصيراً لتأكيد الفهم.
           </p>
         </div>
@@ -78,10 +78,10 @@ export function GrammarView({
                 key={rule.id}
                 type="button"
                 onClick={() => selectRule(rule.id)}
-                className="text-right rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 hover:border-teal-600/60 dark:hover:border-teal-500/60 transition-all cursor-pointer flex flex-col justify-between gap-4"
+                className="text-right rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-5 hover:border-teal-600/60 dark:hover:border-teal-500/60 transition-all cursor-pointer flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-neutral-400">
                     <span>
                       قاعدة {rule.order} · <span className="ltr">{rule.bookRef}</span>
                     </span>
@@ -94,15 +94,15 @@ export function GrammarView({
                       <span className="text-amber-700 dark:text-amber-400 font-medium">تم التجاوز</span>
                     ) : null}
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{rule.titleAr}</h2>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100">{rule.titleAr}</h2>
                   <p className="ltr text-right text-sm font-medium text-sky-700 dark:text-sky-400">
                     {rule.titleEn}
                   </p>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+                  <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed line-clamp-2">
                     {rule.summaryAr}
                   </p>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400 pt-2 border-t border-slate-100 dark:border-neutral-800">
                   <span className="tabular-nums">{rule.quizQuestionIds.length} أسئلة اختبار قصير</span>
                   <span className="font-semibold text-teal-700 dark:text-teal-400">افتح القاعدة ←</span>
                 </div>
@@ -180,7 +180,7 @@ export function GrammarView({
         <button
           type="button"
           onClick={() => setSelectedId('')}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-neutral-300 hover:text-teal-700 dark:hover:text-teal-400 cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
           <span>العودة إلى قائمة القواعد</span>
@@ -191,7 +191,7 @@ export function GrammarView({
             <button
               type="button"
               onClick={() => onOpenSource(linkedSources[0])}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-neutral-700 text-xs font-medium text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 cursor-pointer whitespace-nowrap"
             >
               <FileImage className="w-3.5 h-3.5" />
               <span>صورة القاعدة الأصلية</span>
@@ -215,24 +215,24 @@ export function GrammarView({
       </div>
 
       {/* Main explanation card */}
-      <article className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 space-y-6">
-        <header className="space-y-2 border-b border-slate-100 dark:border-slate-800 pb-5">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+      <article className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] p-6 space-y-6">
+        <header className="space-y-2 border-b border-slate-100 dark:border-neutral-800 pb-5">
+          <p className="text-xs text-slate-500 dark:text-neutral-400">
             قاعدة {activeRule.order} من {GRAMMAR_RULES.length} · <span className="ltr">{activeRule.bookRef}</span>
           </p>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50">{activeRule.titleAr}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-neutral-50">{activeRule.titleAr}</h1>
           <p className="ltr text-right text-base font-semibold text-sky-700 dark:text-sky-400">
             {activeRule.titleEn}
           </p>
-          <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed pt-1">
+          <p className="text-sm sm:text-base text-slate-700 dark:text-neutral-200 leading-relaxed pt-1">
             {activeRule.summaryAr}
           </p>
         </header>
 
         {/* When to use */}
         <section className="space-y-2.5">
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">متى نستخدمها؟</h2>
-          <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed list-disc list-inside">
+          <h2 className="text-base font-bold text-slate-900 dark:text-neutral-100">متى نستخدمها؟</h2>
+          <ul className="space-y-2 text-sm text-slate-700 dark:text-neutral-300 leading-relaxed list-disc list-inside">
             {activeRule.whenToUseAr.map((u, i) => (
               <li key={i}>{u}</li>
             ))}
@@ -241,27 +241,27 @@ export function GrammarView({
 
         {/* Formulas */}
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">تركيب الجملة والقوانين</h2>
+          <h2 className="text-base font-bold text-slate-900 dark:text-neutral-100">تركيب الجملة والقوانين</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {activeRule.formulas.map((f) => (
               <div
                 key={f.labelEn}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-4 space-y-2"
+                className="rounded-xl border border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/40 p-4 space-y-2"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-900 dark:text-slate-100">{f.labelAr}</span>
-                  <span className="ltr text-slate-500 dark:text-slate-400">{f.labelEn}</span>
+                  <span className="font-semibold text-slate-900 dark:text-neutral-100">{f.labelAr}</span>
+                  <span className="ltr text-slate-500 dark:text-neutral-400">{f.labelEn}</span>
                 </div>
                 <p
                   dir="ltr"
-                  className="font-mono-code text-xs sm:text-sm font-medium text-sky-800 dark:text-sky-300 bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-left"
+                  className="font-mono-code text-xs sm:text-sm font-medium text-sky-800 dark:text-sky-300 bg-white dark:bg-neutral-950/60 border border-slate-200 dark:border-neutral-800 rounded-lg px-3 py-2 text-left"
                 >
                   {f.formula}
                 </p>
-                <p className="ltr text-left text-sm font-medium text-slate-800 dark:text-slate-200">
+                <p className="ltr text-left text-sm font-medium text-slate-800 dark:text-neutral-200">
                   {f.exampleEn}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{f.exampleAr}</p>
+                <p className="text-xs text-slate-500 dark:text-neutral-400">{f.exampleAr}</p>
               </div>
             ))}
           </div>
@@ -270,19 +270,19 @@ export function GrammarView({
         {/* Auxiliary / Reference table */}
         {activeRule.auxTable && (
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">جدول مرجعي للحفظ</h2>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <h2 className="text-base font-bold text-slate-900 dark:text-neutral-100">جدول مرجعي للحفظ</h2>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-neutral-800">
               <table className="w-full text-sm text-right">
-                <thead className="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800">
+                <thead className="bg-slate-50 dark:bg-neutral-900/70 border-b border-slate-200 dark:border-neutral-800">
                   <tr>
                     {activeRule.auxTable.headers.map((h) => (
-                      <th key={h} className="px-4 py-2.5 font-semibold text-slate-700 dark:text-slate-200">
+                      <th key={h} className="px-4 py-2.5 font-semibold text-slate-700 dark:text-neutral-200">
                         {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
                   {activeRule.auxTable.rows.map((row, rIdx) => (
                     <tr key={rIdx}>
                       {row.map((cell, cIdx) => {
@@ -291,7 +291,7 @@ export function GrammarView({
                           <td
                             key={cIdx}
                             dir={hasArabic ? 'auto' : 'ltr'}
-                            className={`px-4 py-2.5 text-slate-800 dark:text-slate-200 text-right ${
+                            className={`px-4 py-2.5 text-slate-800 dark:text-neutral-200 text-right ${
                               cIdx === 0 && !hasArabic ? 'font-mono-code font-medium' : ''
                             }`}
                           >
@@ -305,7 +305,7 @@ export function GrammarView({
               </table>
             </div>
             {activeRule.auxTable.noteAr && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-neutral-400 leading-relaxed">
                 {activeRule.auxTable.noteAr}
               </p>
             )}
@@ -314,14 +314,14 @@ export function GrammarView({
 
         {/* Key examples */}
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">أمثلة مترجمة من المنهج</h2>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <h2 className="text-base font-bold text-slate-900 dark:text-neutral-100">أمثلة مترجمة من المنهج</h2>
+          <div className="divide-y divide-slate-100 dark:divide-neutral-800 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden">
             {activeRule.examples.map((ex, i) => (
               <div key={i} className="px-4 py-3 space-y-1">
-                <p className="ltr text-left text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100">
+                <p className="ltr text-left text-sm sm:text-base font-medium text-slate-900 dark:text-neutral-100">
                   {ex.en}
                 </p>
-                <p className="text-sm text-slate-600 dark:text-slate-300">{ex.ar}</p>
+                <p className="text-sm text-slate-600 dark:text-neutral-300">{ex.ar}</p>
               </div>
             ))}
           </div>
@@ -331,10 +331,10 @@ export function GrammarView({
         {activeRule.extraDrills && activeRule.extraDrills.length > 0 && (
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-base font-bold text-slate-900 dark:text-neutral-100">
                 الجمل التدريبية الكاملة (من المحتوى المرسل)
               </h2>
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-neutral-800">
                 {activeRule.extraDrills.map((d, i) => (
                   <button
                     key={d.titleAr}
@@ -342,8 +342,8 @@ export function GrammarView({
                     onClick={() => setActiveDrillTab(i)}
                     className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                       activeDrillTab === i
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                        ? 'bg-white dark:bg-neutral-900 text-slate-900 dark:text-neutral-100 shadow-xs'
+                        : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-100'
                     }`}
                   >
                     {i === 0 ? '20 جملة منفية' : '20 سؤال'}
@@ -352,13 +352,13 @@ export function GrammarView({
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 max-h-[420px] overflow-y-auto">
+            <div className="rounded-xl border border-slate-200 dark:border-neutral-800 divide-y divide-slate-100 dark:divide-neutral-800 max-h-[420px] overflow-y-auto">
               {activeRule.extraDrills[activeDrillTab].items.map((item) => (
                 <div key={item.num} className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="ltr text-left text-sm font-medium text-slate-900 dark:text-slate-100">
+                  <span className="ltr text-left text-sm font-medium text-slate-900 dark:text-neutral-100">
                     {item.num}. {item.en}
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">{item.ar}</span>
+                  <span className="text-xs text-slate-500 dark:text-neutral-400">{item.ar}</span>
                 </div>
               ))}
             </div>
@@ -367,7 +367,7 @@ export function GrammarView({
 
         {/* Common mistakes */}
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">أخطاء شائعة يجب تجنبها</h2>
+          <h2 className="text-base font-bold text-slate-900 dark:text-neutral-100">أخطاء شائعة يجب تجنبها</h2>
           <div className="space-y-2.5">
             {activeRule.commonMistakes.map((m, i) => (
               <div
@@ -378,7 +378,7 @@ export function GrammarView({
                   <span className="ltr text-rose-700 dark:text-rose-400 line-through">{m.wrong}</span>
                   <span className="ltr font-semibold text-emerald-700 dark:text-emerald-400">{m.correct}</span>
                 </div>
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{m.reasonAr}</p>
+                <p className="text-xs text-slate-700 dark:text-neutral-300 leading-relaxed">{m.reasonAr}</p>
               </div>
             ))}
           </div>
@@ -388,8 +388,8 @@ export function GrammarView({
       {/* Inline grammar short quiz */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">اختبار قصير على القاعدة</h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100">اختبار قصير على القاعدة</h2>
+          <span className="text-xs text-slate-500 dark:text-neutral-400">
             اجتياز 70% يفتح علامة الإتقان
           </span>
         </div>
@@ -428,10 +428,10 @@ export function GrammarView({
                 <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               )}
               <div>
-                <p className="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                <p className="text-sm font-bold text-slate-900 dark:text-neutral-100 tabular-nums">
                   نتيجتك: {evalResult.score} / {evalResult.total} ({evalResult.percentage}%)
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-neutral-300 mt-0.5">
                   {evalResult.percentage >= 70
                     ? 'ممتاز! لقد فهمت القاعدة جيداً ويمكنك الانتقال للقاعدة التالية.'
                     : 'راجع الشرح بالأعلى وحاول مرة أخرى، أو يمكنك التجاوز إذا أردت.'}
@@ -444,7 +444,7 @@ export function GrammarView({
                 setQuizSubmitted(false);
                 setQuizAnswers({});
               }}
-              className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-xs font-semibold text-slate-800 dark:text-neutral-100 cursor-pointer"
             >
               إعادة الاختبار
             </button>
@@ -470,7 +470,7 @@ export function GrammarView({
                 <button
                   type="button"
                   onClick={handleSkipToNext}
-                  className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:underline cursor-pointer"
+                  className="text-xs font-medium text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200 hover:underline cursor-pointer"
                 >
                   تجاوز إلى القاعدة التالية
                 </button>
@@ -479,7 +479,7 @@ export function GrammarView({
                 type="button"
                 disabled={!passed}
                 onClick={() => selectRule(nextRule.id)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 disabled:opacity-40 text-sm font-semibold cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-slate-900 dark:bg-neutral-100 text-white dark:text-neutral-900 disabled:opacity-40 text-sm font-semibold cursor-pointer disabled:cursor-not-allowed"
               >
                 <span>التالي: {nextRule.titleAr}</span>
                 <ChevronLeft className="w-4 h-4" />
