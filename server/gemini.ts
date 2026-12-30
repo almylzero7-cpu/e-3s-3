@@ -231,7 +231,7 @@ export async function askTutor(params: {
           messages: chatMessages,
           extraHeaders: {
             'HTTP-Referer': appUrl,
-            'X-Title': 'Itqan English Libya',
+            'X-Title': 'Sanah Thalitha Ilmi',
           },
         });
       } catch (err) {

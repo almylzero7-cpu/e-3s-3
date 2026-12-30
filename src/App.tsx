@@ -250,10 +250,10 @@ export default function App() {
             className="text-right cursor-pointer"
           >
             <span className="block text-base font-bold text-slate-900 dark:text-slate-50 whitespace-nowrap">
-              إتقان الإنجليزية
+              سنة ثالثة علمي
             </span>
             <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-              الصف الثالث الثانوي · ليبيا
+              منصة تعليمية لسنة ثالثة
             </span>
           </button>
         </div>
@@ -312,6 +312,10 @@ export default function App() {
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             <span>{darkMode ? 'الوضع الفاتح' : 'الوضع الليلي'}</span>
           </button>
+
+          <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+            من إعداد وبرمجة أويس العباس الحواسي
+          </p>
         </div>
       </aside>
 
@@ -331,7 +335,7 @@ export default function App() {
           onClick={() => handleNavigate('dashboard')}
           className="text-base font-bold text-slate-900 dark:text-slate-50 whitespace-nowrap cursor-pointer"
         >
-          إتقان الإنجليزية
+          سنة ثالثة علمي
         </button>
 
         <button
@@ -358,7 +362,7 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 h-14 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="font-bold text-slate-900 dark:text-slate-50">إتقان الإنجليزية</span>
+              <span className="font-bold text-slate-900 dark:text-slate-50">سنة ثالثة علمي</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -391,8 +395,11 @@ export default function App() {
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-              نسبة الإنجاز: <strong className="tabular-nums text-slate-900 dark:text-slate-100">{stats.overallPercent}%</strong>
+            <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <div>
+                نسبة الإنجاز: <strong className="tabular-nums text-slate-900 dark:text-slate-100">{stats.overallPercent}%</strong>
+              </div>
+              <p className="text-[11px]">من إعداد وبرمجة أويس العباس الحواسي</p>
             </div>
           </div>
         </div>
@@ -486,6 +493,13 @@ export default function App() {
           {section === 'sources' && (
             <SourcesView onOpenSource={setSourceModalImage} />
           )}
+
+          <footer className="mt-10 pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>سنة ثالثة علمي · منصة تعليمية لسنة ثالثة</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">
+              من إعداد وبرمجة أويس العباس الحواسي
+            </span>
+          </footer>
         </div>
       </main>
 

@@ -1,0 +1,32 @@
+# Render Blueprint for Express + SQLite backend (Node.js 22+)
+# Note: Persistent disk requires a paid starter plan on Render.
+# Never commit real API keys here — enter them in the Render Dashboard.
+services:
+  - type: web
+    name: sanah-thalitha-api
+    runtime: node
+    plan: starter
+    buildCommand: npm install && npm run build:server
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    disk:
+      name: sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: https://almylzero7-cpu.github.io
+      - key: SQLITE_DB_PATH
+        value: /var/data/itqan_libya.sqlite
+      - key: APP_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false

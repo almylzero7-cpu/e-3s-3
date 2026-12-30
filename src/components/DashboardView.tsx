@@ -107,13 +107,16 @@ export function DashboardView({ progress, onNavigate }: DashboardViewProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8 space-y-4">
             <p className="text-xs font-medium text-teal-700 dark:text-teal-400">
-              المنهج الليبي · الصف الثالث الثانوي · الوحدة الأولى
+              منصة تعليمية لسنة ثالثة · الوحدة الأولى
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 leading-tight [text-wrap:balance]">
-              مرحباً بك في رحلة إتقان اللغة الإنجليزية
+              سنة ثالثة علمي
             </h1>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-              منصة تعليمية متكاملة مبنية على محتوى كتاب الحصة وكتاب الواجب والملفات التي أرسلتها. ادرس بخطوات هادئة، افهم القواعد بعمق، وتدرّب على الأسئلة المهمة قبل الامتحان النهائي.
+              منصة تعليمية لسنة ثالثة مبنية على محتوى كتاب الحصة وكتاب الواجب والملفات الرسمية. ادرس بخطوات هادئة، افهم القواعد بعمق، وتدرّب على أسئلة الشهادة قبل الامتحان النهائي.
+            </p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              من إعداد وبرمجة أويس العباس الحواسي
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
