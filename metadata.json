@@ -1,0 +1,6 @@
+{
+  "name": "Itqan English - Libyan Grade 12",
+  "description": "Smart interactive English tutoring platform for Libyan Grade 12 (Third Secondary) students based on the official Unit 1 curriculum, grammar, readings, verb tables, and exam practice.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
