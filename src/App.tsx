@@ -61,7 +61,7 @@ export default function App() {
   // Dark / Light mode (defaults to calm dark AI workspace theme)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('itqan_theme') !== 'light';
+      return localStorage.getItem('sanah_theme_v2') !== 'light';
     } catch {
       return true;
     }
@@ -75,7 +75,7 @@ export default function App() {
       root.classList.remove('dark');
     }
     try {
-      localStorage.setItem('itqan_theme', darkMode ? 'dark' : 'light');
+      localStorage.setItem('sanah_theme_v2', darkMode ? 'dark' : 'light');
     } catch {
       // Ignore storage errors
     }
