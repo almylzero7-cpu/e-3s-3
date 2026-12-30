@@ -1,9 +1,9 @@
-node_modules/
-build/
-dist/
-dist-server/
-coverage/
-data/
+/node_modules/
+/build/
+/dist/
+/dist-server/
+/coverage/
+/data/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm

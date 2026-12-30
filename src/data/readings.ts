@@ -1,0 +1,326 @@
+import { ReadingPassage } from './types';
+
+export const LINKING_WORDS_TABLE = [
+  {
+    categoryEn: 'Giving opinions',
+    categoryAr: 'إعطاء آراء',
+    items: [
+      { en: 'In my opinion, ...', ar: 'في رأيي' },
+      { en: 'I believe ...', ar: 'أنا أعتقد' },
+      { en: 'Personally, I think ...', ar: 'شخصياً أعتقد' },
+      { en: 'Generally speaking, ...', ar: 'بصفة عامة' },
+    ],
+  },
+  {
+    categoryEn: 'Listing points',
+    categoryAr: 'تعديد النقاط',
+    items: [
+      { en: 'Firstly, ... / Let’s start with ...', ar: 'أولاً / فلنبدأ بـ' },
+      { en: 'In the first place, ...', ar: 'في المقام الأول' },
+      { en: 'Secondly, ... / Next, ...', ar: 'ثانياً / التالي' },
+      { en: 'In addition, ... / Furthermore, ... / On top of that, ...', ar: 'بالإضافة إلى ذلك / علاوة على ذلك' },
+      { en: 'Thirdly, ... / Finally, ... / Lastly, ... / Last but not least, ...', ar: 'ثالثاً / أخيراً / وأخيراً وليس آخراً' },
+    ],
+  },
+  {
+    categoryEn: 'Discussing causes',
+    categoryAr: 'مناقشة الأسباب',
+    items: [
+      { en: 'One reason is that ...', ar: 'واحد من الأسباب هو' },
+      { en: 'Because of ...', ar: 'بسبب' },
+      { en: 'This is caused by ...', ar: 'هذا حدث بسبب' },
+    ],
+  },
+  {
+    categoryEn: 'Discussing results',
+    categoryAr: 'مناقشة النتائج',
+    items: [
+      { en: 'As a result, ...', ar: 'نتيجة لذلك' },
+      { en: 'Consequently, ...', ar: 'بناءً على ذلك' },
+      { en: 'Therefore, ...', ar: 'لذلك / نتيجة لذلك' },
+    ],
+  },
+];
+
+export const READINGS: ReadingPassage[] = [
+  {
+    id: 'reading-l7',
+    unitId: 'unit-1',
+    lessonId: 'lesson-7',
+    titleEn: 'People should take responsibility for their own health',
+    titleAr: 'يجب أن يتحمل الناس مسؤولية صحتهم الخاصة',
+    author: 'by Dr Samir Ramzi',
+    bookRef: 'Lesson 7 · CB 15 · WB 18–20',
+    isInteractiveCloze: true,
+    wordBox: [
+      'As a result of this',
+      'Finally, let’s talk about',
+      'Furthermore',
+      'In my opinion',
+      'In the past',
+      'Let’s start with',
+      'Next, we need to look at',
+      'Now',
+      'The main reason is',
+      'Yet',
+    ],
+    clozeBlanks: [
+      {
+        id: 1,
+        placeholder: '1',
+        answer: 'Let’s start with',
+        acceptedAnswers: ["let's start with"],
+        explanationAr: 'لبدء أول نقطة في المقال (الحمية الغذائية diet) نستخدم عبارة البدء: Let’s start with.',
+      },
+      {
+        id: 2,
+        placeholder: '2',
+        answer: 'The main reason is',
+        explanationAr: 'الجملة التالية تشرح سبب زيادة مرضى السكري (that people are eating food...)، لذلك نستخدم The main reason is.',
+      },
+      {
+        id: 3,
+        placeholder: '3',
+        answer: 'As a result of this',
+        acceptedAnswers: ['as a result of this', 'as a result'],
+        explanationAr: 'لذكر نتيجة الغذاء غير الصحي (60% يعانون من زيادة الوزن) نستخدم As a result of this.',
+      },
+      {
+        id: 4,
+        placeholder: '4',
+        answer: 'Next, we need to look at',
+        explanationAr: 'للانتقال إلى النقطة الثانية وهي التمارين الرياضية (exercise).',
+      },
+      {
+        id: 5,
+        placeholder: '5',
+        answer: 'In the past',
+        explanationAr: 'الجملة تحتوي على used to walk more (عادة قديمة في الماضي)، لذا الأنسب In the past.',
+      },
+      {
+        id: 6,
+        placeholder: '6',
+        answer: 'Now',
+        explanationAr: 'مقارنة مع الماضي: الآن الجميع يستخدم سياراتهم (gets in their car).',
+      },
+      {
+        id: 7,
+        placeholder: '7',
+        answer: 'Furthermore',
+        explanationAr: 'لإضافة فكرة أخرى تدعم قلة النشاط البدني (الأطفال يلعبون ألعاب الكمبيوتر والتلفاز).',
+      },
+      {
+        id: 8,
+        placeholder: '8',
+        answer: 'Yet',
+        explanationAr: 'للتعبير عن التناقض (رغم ذلك، نحن جميعاً نعلم أن التمارين المنتظمة تساعد في التحكم بالوزن).',
+      },
+      {
+        id: 9,
+        placeholder: '9',
+        answer: 'Finally, let’s talk about',
+        acceptedAnswers: ["finally, let's talk about", 'finally lets talk about'],
+        explanationAr: 'لبدء النقطة الأخيرة في المقال وهي التدخين (smoking).',
+      },
+      {
+        id: 10,
+        placeholder: '10',
+        answer: 'In my opinion',
+        explanationAr: 'خاتمة المقال التي يعبر فيها الكاتب عن رأيه الشخصي حول الرعاية الصحية المجانية.',
+      },
+    ],
+    paragraphs: [
+      {
+        id: 'p1',
+        en: 'Every year, the government spends millions of pounds in health care on people who have brought their illnesses on themselves through bad diet, lack of exercise or smoking.',
+        ar: 'كل سنة، تنفق الحكومة ملايين الجنيهات على الرعاية الصحية لأشخاص تسببوا في أمراضهم لأنفسهم من خلال النظام الغذائي السيئ أو قلة التمارين أو التدخين.',
+      },
+      {
+        id: 'p2',
+        en: 'Let’s start with diet. In Britain, the number of diabetics goes up every year. The main reason is that people are eating food that contains too much fat, sugar and salt. As a result of this unhealthy diet, 60 per cent of British people are overweight and therefore at risk of becoming diabetic.',
+        ar: 'لنبدأ بالنظام الغذائي. في بريطانيا، يرتفع عدد مرضى السكري كل عام. والسبب الرئيسي هو أن الناس يأكلون طعاماً يحتوي على الكثير من الدهون والسكر والملح. ونتيجة لهذا النظام الغذائي غير الصحي، فإن 60% من البريطانيين يعانون من زيادة الوزن ولذلك فهم معرضون لخطر الإصابة بالسكري.',
+        keyNoteAr: 'مهم للامتحان: نسبة 60% مع خطر الإصابة بالسكري (diabetic).',
+      },
+      {
+        id: 'p3',
+        en: 'Next, we need to look at exercise. In the past, people used to walk more, or use a bicycle to get around. Now everyone gets in their car instead of walking, even if the distance is just a kilometre or two. Furthermore, children spend hours playing TV and computer games instead of running about outside. Yet we all know that regular exercise helps us to control our weight and keep our heart healthy.',
+        ar: 'بعد ذلك، نحتاج إلى النظر إلى التمارين الرياضية. في الماضي، اعتاد الناس على المشي أكثر أو استخدام الدراجة للتنقل. الآن يركب الجميع سياراتهم بدلاً من المشي حتى لو كانت المسافة كيلومتراً أو اثنين فقط. علاوة على ذلك، يقضي الأطفال ساعات في مشاهدة التلفاز وألعاب الكمبيوتر بدلاً من الجري في الخارج. ومع ذلك نعلم جميعاً أن التمارين المنتظمة تساعدنا على التحكم في وزننا والحفاظ على صحة قلوبنا.',
+      },
+      {
+        id: 'p4',
+        en: 'Finally, let’s talk about smoking. There’s almost nothing that’s worse for your health than this habit. Smoking damages the lungs and heart, and smokers generally need more medical attention than non-smokers.',
+        ar: 'وأخيراً، لنتحدث عن التدخين. لا يوجد تقريباً ما هو أسوأ لصحتك من هذه العادة. التدخين يضر بالرئتين والقلب، والمدخنون عادةً ما يحتاجون إلى عناية طبية أكثر من غير المدخنين.',
+      },
+      {
+        id: 'p5',
+        en: 'In my opinion, the government should not give free health care to people who don’t take care of themselves. People who lead unhealthy lives should pay for their own health care. And if they bring up their children in an unhealthy way, they should pay for their children’s health care, too.',
+        ar: 'في رأيي، لا ينبغي للحكومة أن تقدم رعاية صحية مجانية للأشخاص الذين لا يعتنون بأنفسهم. فالأشخاص الذين يتبعون أساليب حياة غير صحية يجب أن يدفعوا تكاليف رعايتهم الصحية بأنفسهم، وإذا ربوا أطفالهم بطريقة غير صحية فيجب أن يدفعوا تكاليف الرعاية الصحية لأطفالهم أيضاً.',
+      },
+    ],
+    keyVocab: [
+      { en: 'responsibility', ar: 'مسؤولية' },
+      { en: 'diet', ar: 'نظام غذائي / حمية' },
+      { en: 'diabetics', ar: 'مرضى السكري' },
+      { en: 'overweight', ar: 'زائد الوزن' },
+      { en: 'regular exercise', ar: 'تمارين منتظمة' },
+      { en: 'damages the lungs', ar: 'يضر الرئتين' },
+      { en: 'medical attention', ar: 'عناية طبية' },
+      { en: 'bring up', ar: 'يربي (الأطفال)' },
+    ],
+    mainIdeasAr: [
+      'أسباب إنفاق الحكومة للملايين: سوء التغذية، قلة التمارين، والتدخين.',
+      '60% من البريطانيين يعانون من زيادة الوزن بسبب الدهون والسكر والملح.',
+      'استخدام كلمات الربط لتنظيم المقال: إعطاء رأي، تعديد نقاط، أسباب، نتائج.',
+    ],
+    comprehensionIds: ['wb18a-1', 'wb18a-2', 'wb18a-3', 'wb18a-4', 'wb18a-5'],
+    sourceImageIds: ['src-l7-article', 'src-l7-writing-tip', 'src-l7-wb18a', 'src-l7-points-1', 'src-l7-points-2'],
+  },
+  {
+    id: 'reading-l4',
+    unitId: 'unit-1',
+    lessonId: 'lesson-4',
+    titleEn: 'A Man-made Killer (Smoking Facts)',
+    titleAr: 'قاتل من صنع الإنسان (حقائق التدخين)',
+    bookRef: 'Lesson 4 · CB 12 · WB 12–13–14 & 20',
+    paragraphs: [
+      {
+        id: 'l4-1',
+        en: '1) Every year, around 114,000 smokers in the United Kingdom die from their habit. That’s about 300 people every day.',
+        ar: 'كل عام حوالي 114,000 مدخن في المملكة المتحدة يموتون بسبب عادة التدخين، بمعدل 300 شخص يومياً.',
+      },
+      {
+        id: 'l4-2',
+        en: '2) Smoking in Britain is highest in the 20–24 age group.',
+        ar: 'أعلى معدل للتدخين في بريطانيا هو في الفئة العمرية بين 20–24 عاماً.',
+      },
+      {
+        id: 'l4-3',
+        en: '3) It is illegal to sell cigarettes to children under the age of 18.',
+        ar: 'يُعتبر غير قانوني بيع السجائر للأطفال تحت سن 18 عاماً.',
+      },
+      {
+        id: 'l4-4',
+        en: '4) 20% of Britain’s 15-year-olds are regular smokers.',
+        ar: '20% من ذوي 15 عاماً في بريطانيا هم مدخنون اعتياديون.',
+      },
+      {
+        id: 'l4-5',
+        en: '5) More than 80% of smokers take up the habit when they are teenagers.',
+        ar: 'أكثر من 80% من المدخنين يبدؤون العادة وهم مراهقون.',
+      },
+      {
+        id: 'l4-6',
+        en: '6) People who smoke a packet of cigarettes a day die on average 7 years earlier than people who have never smoked.',
+        ar: 'الناس الذين يدخنون علبة سجائر يومياً يموتون بمعدل 7 سنوات أبكر من الأشخاص الذين لم يسبق لهم التدخين.',
+      },
+      {
+        id: 'l4-7',
+        en: '7) Every day in the United Kingdom, approximately 450 young people under the age of 18 start smoking.',
+        ar: 'كل يوم في المملكة المتحدة حوالي 450 شاباً تحت سن 18 يبدؤون التدخين.',
+      },
+      {
+        id: 'l4-8',
+        en: '8) The British Government currently spends around £30 million a year on anti-smoking education campaigns. A further £41 million is spent on measures to help people give up smoking.',
+        ar: 'تنفق الحكومة البريطانية حالياً حوالي 30 مليون جنيه سنوياً على الحملات المضادة للتدخين، بالإضافة إلى 41 مليون جنيه لمساعدة الناس على ترك التدخين.',
+      },
+      {
+        id: 'l4-9',
+        en: '9) More people in Britain die from smoking than from road accidents, poisoning and AIDS.',
+        ar: 'معدل الوفيات بسبب التدخين في بريطانيا أكبر من معدل الوفيات بسبب حوادث الطرق والتسمم والإيدز.',
+      },
+      {
+        id: 'l4-10',
+        en: 'WB 20 Extra Points:\n• Smoking is a dangerous habit – causes many deaths a year.\n• Passive smoking (= breathing in smoke from people who are smoking near you) also causes disease, especially in children.\n• Non-smokers would prefer a smoke free environment.\n• Adults smoking in public sets a bad example to children and teenagers.\n• Making life harder for smokers would make them give up.\n• A ban would save lives and save the government lots of money in health costs.',
+        ar: 'نقاط إضافية (WB 20):\n• التدخين عادة خطيرة تسبب العديد من الوفيات سنوياً.\n• التدخين السلبي (استنشاق الدخان من المدخنين حولك) يسبب الأمراض خاصة للأطفال.\n• غير المدخنين يفضلون بيئة خالية من الدخان.\n• تدخين البالغين في الأماكن العامة يعطي مثالاً سيئاً للأطفال والمراهقين.\n• جعل الحياة أصعب للمدخنين قد يدفعهم للإقلاع.\n• الحظر قد ينقذ حياة البعض ويوفر أموال الحكومة في تكاليف الصحة.',
+      },
+    ],
+    keyVocab: [
+      { en: 'illegal', ar: 'غير قانوني' },
+      { en: 'take up', ar: 'يبدأ (عادة / هواية)' },
+      { en: 'give up', ar: 'يقلع عن / يترك' },
+      { en: 'anti-smoking campaigns', ar: 'حملات مضادة للتدخين' },
+      { en: 'passive smoking', ar: 'التدخين السلبي' },
+      { en: 'smoke free environment', ar: 'بيئة خالية من الدخان' },
+      { en: 'ban', ar: 'حظر / منع' },
+    ],
+    mainIdeasAr: [
+      'حفظ الأرقام الأساسية في قطعة CB 12: 114,000 سنوياً، 300 يومياً، فئة 20–24، سن 18، 20%، 80%، 7 سنوات، 450 يومياً، £30M و £41M.',
+      'التعريف الرسمي للتدخين السلبي (Passive smoking).',
+    ],
+    comprehensionIds: ['r-l4-1', 'r-l4-2', 'r-l4-3', 'r-l4-4'],
+    sourceImageIds: ['src-l4-p1', 'src-l4-p2', 'src-phrasal-1'],
+  },
+  {
+    id: 'reading-l5',
+    unitId: 'unit-1',
+    lessonId: 'lesson-5',
+    titleEn: 'Healthy Habits',
+    titleAr: 'العادات الصحية (النصائح العشر)',
+    bookRef: 'Lesson 5 · CB 13 · WB 14–15',
+    paragraphs: [
+      {
+        id: 'l5-1',
+        en: '1) Get enough sleep. An average of eight hours a night is about right.',
+        ar: 'احصل على نوم كافٍ. معدل ثماني ساعات في الليل يُعتبر مناسباً.',
+      },
+      {
+        id: 'l5-2',
+        en: '2) Eat a balanced diet. Make sure you eat plenty of fresh fruit and vegetables. Avoid excessive amounts of salt, sugar and animal fat.',
+        ar: 'اتبع حمية متوازنة. تأكد من تناول الكثير من الفواكه والخضروات الطازجة وتجنب الكميات الزائدة من الملح والسكر والدهون الحيوانية.',
+      },
+      {
+        id: 'l5-3',
+        en: '3) Never miss breakfast. It’s the most important meal of the day.',
+        ar: 'لا تفوّت وجبة الإفطار أبداً. إنها أهم وجبة في اليوم.',
+      },
+      {
+        id: 'l5-4',
+        en: '4) Take some exercise every day. Ideally, do sport three times a week for an hour. If you hate sport, go for a 20-minute walk every day.',
+        ar: 'مارس بعض التمارين كل يوم. بشكل مثالي مارس الرياضة ثلاث مرات أسبوعياً لمدة ساعة، وإن لم تحب الرياضة امشِ يومياً لمدة 20 دقيقة.',
+      },
+      {
+        id: 'l5-5',
+        en: '5) Drink plenty of water – at least a liter and a half every day. Tea, coffee and soft drinks are NOT water.',
+        ar: 'اشرب كمية وفيرة من الماء (على الأقل لتر ونصف يومياً). الشاي والقهوة والمشروبات الغازية ليست ماءً.',
+      },
+      {
+        id: 'l5-6',
+        en: '6) See the dentist for regular check-ups and brush your teeth three times a day.',
+        ar: 'راجع طبيب الأسنان للفحص المنتظم واغسل أسنانك ثلاث مرات في اليوم.',
+      },
+      {
+        id: 'l5-7',
+        en: '7) Don’t drink too much coffee. Tea is better for your heart and can even lower your blood pressure.',
+        ar: 'لا تشرب الكثير من القهوة. الشاي أفضل لقلبك ويمكنه حتى خفض ضغط الدم.',
+      },
+      {
+        id: 'l5-8',
+        en: '8) Don’t smoke. If you do, ask a doctor for help with giving it up.',
+        ar: 'لا تدخن. وإن كنت مدخناً فاطلب من الطبيب مساعدتك على الإقلاع عنه.',
+      },
+      {
+        id: 'l5-9',
+        en: '9) Look after your eyes. Get them tested once a year.',
+        ar: 'اعتنِ بعينيك وافحصهما مرة كل سنة.',
+      },
+      {
+        id: 'l5-10',
+        en: '10) Be safe when you travel. Make sure you are up to date with vaccinations and take malaria medication if necessary.',
+        ar: 'كن حذراً عند السفر. تأكد من تحديث تطعيماتك وتناول دواء الملاريا عند الضرورة.',
+      },
+    ],
+    keyVocab: [
+      { en: 'balanced diet', ar: 'نظام غذائي متوازن' },
+      { en: 'excessive amounts', ar: 'كميات زائدة عن الحد' },
+      { en: 'check-ups', ar: 'فحوصات دورية' },
+      { en: 'blood pressure', ar: 'ضغط الدم' },
+      { en: 'vaccinations', ar: 'تطعيمات / لقاحات' },
+    ],
+    mainIdeasAr: [
+      'متوسط النوم 8 ساعات، شرب 1.5 لتر ماء، غسل الأسنان 3 مرات يومياً، فحص العينين مرة سنوياً.',
+      'تُستخدم هذه النصائح بكثرة مع جمل الأمر (Imperatives) ومحددات الكمية (plenty of, enough, too much).',
+    ],
+    comprehensionIds: ['r-l5-1', 'r-l5-2'],
+    sourceImageIds: ['src-l5'],
+  },
+];
