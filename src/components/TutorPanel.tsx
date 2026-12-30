@@ -92,10 +92,22 @@ export function TutorPanel({
           mode,
         }),
       });
-      const data = await res.json();
+      const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
+      const data = isJson ? await res.json() : null;
       if (!res.ok) {
-        setError(data.error || 'حدث خطأ أثناء الاتصال بالمدرس الذكي.');
+        const fallbackError =
+          res.status === 404 || !isJson
+            ? 'خدمة المدرس الذكي غير مربوطة بخادم خلفي حالياً. يرجى نشر الخادم الخلفي وضبط المتغير VITE_API_BASE_URL في إعدادات GitHub Actions.'
+            : 'حدث خطأ أثناء الاتصال بالمدرس الذكي.';
+        setError(data?.error || fallbackError);
         // Remove optimistic user message if request failed
+        setMessages((prev) => prev.slice(0, -1));
+        return;
+      }
+      if (!data) {
+        setError(
+          'خدمة المدرس الذكي غير مربوطة بخادم خلفي حالياً. يرجى نشر الخادم الخلفي وضبط المتغير VITE_API_BASE_URL في إعدادات GitHub Actions.'
+        );
         setMessages((prev) => prev.slice(0, -1));
         return;
       }
