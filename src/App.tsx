@@ -18,13 +18,12 @@ import { AppSection, ProgressSnapshot, SourceImage } from './data/types';
 import { LESSONS } from './data/lessons';
 import { GRAMMAR_RULES } from './data/grammar';
 import { calculateOverallProgress } from './utils/quizLogic';
-import { apiUrl, isStaticOnlyHost } from './utils/api';
+import { apiUrl, getApiBase, isStaticOnlyHost, isWorkerBaseUrl } from './utils/api';
 import {
-  EMPTY_PROGRESS,
   applyGrammarMastery,
   applyLessonProgress,
-  applyMistakeUpdate,
   applyQuizAttempt,
+  applyRecordMistake,
   loadLocalProgress,
   saveLocalProgress,
 } from './utils/localProgress';
@@ -38,6 +37,14 @@ import { VerbsView } from './components/VerbsView';
 import { SourcesView } from './components/SourcesView';
 import { TutorPanel } from './components/TutorPanel';
 import { SourceViewerModal } from './components/SourceViewerModal';
+
+const EMPTY_PROGRESS: ProgressSnapshot = {
+  completedLessons: {},
+  grammarMastery: {},
+  quizAttempts: [],
+  mistakes: [],
+  lastVisitedLessonId: null,
+};
 
 const NAV_ITEMS: { id: AppSection; label: string; icon: typeof BookOpen }[] = [
   { id: 'dashboard', label: 'نظرة عامة', icon: LayoutDashboard },
@@ -58,7 +65,12 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sourceModalImage, setSourceModalImage] = useState<SourceImage | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [backendMode, setBackendMode] = useState<'checking' | 'remote' | 'local'>('checking');
+  const [useLocalStorageProgress, setUseLocalStorageProgress] = useState<boolean>(() => {
+    const apiBase = getApiBase();
+    const isStatic =
+      typeof window !== 'undefined' && isStaticOnlyHost(window.location.hostname, apiBase);
+    return isWorkerBaseUrl(apiBase) || isStatic;
+  });
 
   // Dark / Light mode (defaults to calm dark AI workspace theme)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -97,27 +109,31 @@ export default function App() {
     contextText: 'المنهج الليبي للصف الثالث الثانوي — الوحدة الأولى.',
   });
 
-  // Load persisted progress from SQLite backend, or silently fall back to localStorage on GitHub Pages
+  // Load persisted progress from SQLite backend, or localStorage on Cloudflare Workers / static GitHub Pages
   useEffect(() => {
-    if (isStaticOnlyHost()) {
-      setBackendMode('local');
+    const apiBase = getApiBase();
+    const isStatic =
+      typeof window !== 'undefined' && isStaticOnlyHost(window.location.hostname, apiBase);
+    if (isWorkerBaseUrl(apiBase) || isStatic) {
+      setUseLocalStorageProgress(true);
       setProgress(loadLocalProgress());
       setApiError(null);
       return;
     }
+
     fetch(apiUrl('/api/progress'))
-      .then(async (res) => {
+      .then((res) => {
         const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
-        if (!res.ok || !isJson) throw new Error('static-host');
+        if (!res.ok || !isJson) throw new Error('status');
         return res.json();
       })
       .then((data: ProgressSnapshot) => {
-        setBackendMode('remote');
+        setUseLocalStorageProgress(false);
         setProgress(data);
         setApiError(null);
       })
       .catch(() => {
-        setBackendMode('local');
+        setUseLocalStorageProgress(true);
         setProgress(loadLocalProgress());
         setApiError(null);
       });
@@ -130,18 +146,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const commitLocalProgress = useCallback((updater: (prev: ProgressSnapshot) => ProgressSnapshot) => {
-    setProgress((prev) => {
-      const next = updater(prev);
-      saveLocalProgress(next);
-      return next;
-    });
-  }, []);
-
   const handleSaveLessonProgress = useCallback(
     async (lessonId: string, currentStep: number, completed: boolean) => {
-      if (backendMode === 'local') {
-        commitLocalProgress((prev) => applyLessonProgress(prev, lessonId, currentStep, completed));
+      if (useLocalStorageProgress) {
+        setProgress((prev) => saveLocalProgress(applyLessonProgress(prev, lessonId, currentStep, completed)));
         return;
       }
       try {
@@ -155,13 +163,12 @@ export default function App() {
           setProgress(data);
           return;
         }
-        commitLocalProgress((prev) => applyLessonProgress(prev, lessonId, currentStep, completed));
       } catch {
-        setBackendMode('local');
-        commitLocalProgress((prev) => applyLessonProgress(prev, lessonId, currentStep, completed));
+        // Fallback to localStorage seamlessly
       }
+      setProgress((prev) => saveLocalProgress(applyLessonProgress(prev, lessonId, currentStep, completed)));
     },
-    [backendMode, commitLocalProgress]
+    [useLocalStorageProgress]
   );
 
   const handleSaveGrammarMastery = useCallback(
@@ -172,9 +179,9 @@ export default function App() {
       mastered: boolean,
       skipped: boolean
     ) => {
-      if (backendMode === 'local') {
-        commitLocalProgress((prev) =>
-          applyGrammarMastery(prev, grammarId, score, total, mastered, skipped)
+      if (useLocalStorageProgress) {
+        setProgress((prev) =>
+          saveLocalProgress(applyGrammarMastery(prev, grammarId, score, total, mastered, skipped))
         );
         return;
       }
@@ -189,24 +196,21 @@ export default function App() {
           setProgress(data);
           return;
         }
-        commitLocalProgress((prev) =>
-          applyGrammarMastery(prev, grammarId, score, total, mastered, skipped)
-        );
       } catch {
-        setBackendMode('local');
-        commitLocalProgress((prev) =>
-          applyGrammarMastery(prev, grammarId, score, total, mastered, skipped)
-        );
+        // Fallback to localStorage seamlessly
       }
+      setProgress((prev) =>
+        saveLocalProgress(applyGrammarMastery(prev, grammarId, score, total, mastered, skipped))
+      );
     },
-    [backendMode, commitLocalProgress]
+    [useLocalStorageProgress]
   );
 
   const handleRecordMistake = useCallback(
     async (questionId: string, topic: string, wrongAnswer: string, resolved: boolean) => {
-      if (backendMode === 'local') {
-        commitLocalProgress((prev) =>
-          applyMistakeUpdate(prev, questionId, topic, wrongAnswer, resolved)
+      if (useLocalStorageProgress) {
+        setProgress((prev) =>
+          saveLocalProgress(applyRecordMistake(prev, questionId, topic, wrongAnswer, resolved))
         );
         return;
       }
@@ -221,23 +225,20 @@ export default function App() {
           setProgress(data);
           return;
         }
-        commitLocalProgress((prev) =>
-          applyMistakeUpdate(prev, questionId, topic, wrongAnswer, resolved)
-        );
       } catch {
-        setBackendMode('local');
-        commitLocalProgress((prev) =>
-          applyMistakeUpdate(prev, questionId, topic, wrongAnswer, resolved)
-        );
+        // Fallback to localStorage seamlessly
       }
+      setProgress((prev) =>
+        saveLocalProgress(applyRecordMistake(prev, questionId, topic, wrongAnswer, resolved))
+      );
     },
-    [backendMode, commitLocalProgress]
+    [useLocalStorageProgress]
   );
 
   const handleResolveMistake = useCallback(
     async (questionId: string) => {
-      if (backendMode === 'local') {
-        commitLocalProgress((prev) => applyMistakeUpdate(prev, questionId, '', '', true));
+      if (useLocalStorageProgress) {
+        setProgress((prev) => saveLocalProgress(applyRecordMistake(prev, questionId, '', '', true)));
         return;
       }
       try {
@@ -251,13 +252,12 @@ export default function App() {
           setProgress(data);
           return;
         }
-        commitLocalProgress((prev) => applyMistakeUpdate(prev, questionId, '', '', true));
       } catch {
-        setBackendMode('local');
-        commitLocalProgress((prev) => applyMistakeUpdate(prev, questionId, '', '', true));
+        // Fallback to localStorage seamlessly
       }
+      setProgress((prev) => saveLocalProgress(applyRecordMistake(prev, questionId, '', '', true)));
     },
-    [backendMode, commitLocalProgress]
+    [useLocalStorageProgress]
   );
 
   const handleSaveAttempt = useCallback(
@@ -270,8 +270,8 @@ export default function App() {
       wrongItems: { questionId: string; topic: string; userAnswer: string }[];
       correctIds: string[];
     }) => {
-      if (backendMode === 'local') {
-        commitLocalProgress((prev) => applyQuizAttempt(prev, payload));
+      if (useLocalStorageProgress) {
+        setProgress((prev) => saveLocalProgress(applyQuizAttempt(prev, payload)));
         return;
       }
       try {
@@ -285,13 +285,12 @@ export default function App() {
           setProgress(data);
           return;
         }
-        commitLocalProgress((prev) => applyQuizAttempt(prev, payload));
       } catch {
-        setBackendMode('local');
-        commitLocalProgress((prev) => applyQuizAttempt(prev, payload));
+        // Fallback to localStorage seamlessly
       }
+      setProgress((prev) => saveLocalProgress(applyQuizAttempt(prev, payload)));
     },
-    [backendMode, commitLocalProgress]
+    [useLocalStorageProgress]
   );
 
   const openTutorWithContext = useCallback(

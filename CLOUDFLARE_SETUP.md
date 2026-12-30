@@ -1,45 +1,62 @@
-# تشغيل المدرس الذكي (Groq) مجاناً وبشكل دائم على GitHub Pages
+# تشغيل المدرس الذكي مجاناً عبر Cloudflare Workers (بدون بطاقة بنكية)
 
-هذا الحل **مجاني ودائم** ولا يحتاج سيرفر أرضي أو بطاقة بنكية:
-- **Cloudflare Workers** يعطيك **100,000 طلب مجاني يومياً** بدون نوم للسيرفر.
-- **Groq** يعطيك استخداماً مجانياً سريعاً لنماذج **GPT-OSS** و **Qwen**:
-  - `openai/gpt-oss-120b`
-  - `openai/gpt-oss-20b`
-  - `qwen/qwen3-32b`
-- مفتاحك `GROQ_API_KEY` يبقى مخفياً تماماً داخل أسرار Cloudflare (ولا يظهر أبداً للزوار أو على GitHub).
+هذا الدليل يربط موقعك المجاني على GitHub Pages:
+`https://almylzero7-cpu.github.io/e-3s-3/`
+بوكيل مجاني دائم على **Cloudflare Workers** (100 ألف طلب يومياً مجاناً، بدون نوم، وبدون إظهار مفتاح الـ API للطلاب).
 
-## الخطوات (تستغرق حوالي 3 دقائق من المتصفح فقط)
+---
 
-### 1) احصل على مفتاح Groq المجاني
-1. افتح [console.groq.com/keys](https://console.groq.com/keys) وسجّل الدخول.
-2. اضغط **Create API Key** وانسخ المفتاح.
+## الخطوة 1: احصل على مفتاح مجاني (بدون بطاقة)
+اختر واحداً أو أكثر (يمكنك وضع الاثنين للتبديل التلقائي):
+- **Groq (الأسرع، بدون بطاقة):** افتح `https://console.groq.com/keys` وأنشئ مفتاحاً جديداً.
+- **Gemini (موصى به مع Groq):** افتح `https://aistudio.google.com/apikey` وأنشئ مفتاحاً مجانياً.
 
-### 2) أنشئ Cloudflare Worker مجاني
-1. افتح [dash.cloudflare.com](https://dash.cloudflare.com) وسجّل حساباً مجانياً.
-2. من القائمة الجانبية اختر **Workers & Pages** ثم **Create** ثم **Create Worker**.
-3. سمِّ الخدمة مثلاً `sanah-thalitha-ai` واضغط **Deploy**.
-4. اضغط **Edit code**، احذف الكود الموجود، والصق كامل محتوى الملف `cloudflare-worker/worker.js` ثم اضغط **Deploy**.
+---
 
-### 3) أضف المفتاح السري في Cloudflare
-1. داخل صفحة الـ Worker اختر **Settings** ثم **Variables and Secrets**.
-2. اضغط **Add**:
-   - **Type:** Secret
-   - **Name:** `GROQ_API_KEY`
-   - **Value:** الصق مفتاح Groq الذي نسخته.
+## الخطوة 2: إنشاء Worker في Cloudflare
+1. سجّل دخولاً مجانياً على `https://dash.cloudflare.com`.
+2. من القائمة الجانبية اختر **Workers & Pages** ثم اضغط **Create**.
+3. اختر **Start with Hello World!** ثم سمّه مثلاً `sanah-thalitha-tutor` واضغط **Deploy**.
+4. اضغط **Edit code** في أعلى الصفحة.
+5. امسح الكود القديم بالكامل، والصق محتوى الملف **`cloudflare-worker/worker.js`** من هذا المستودع.
+6. اضغط **Deploy** لحفظ الكود.
+
+---
+
+## الخطوة 3: إضافة المفتاح السري داخل Cloudflare (بأمان تام)
+1. ارجع لصفحة الـ Worker ثم افتح **Settings** > **Variables and Secrets**.
+2. اضغط **Add** وأضف المتغيرات التالية (اختر النوع **Secret** للمفاتيح):
+   - الاسم: `GROQ_API_KEY` — القيمة: مفتاح Groq الخاص بك (اختياري لكن ممتاز جداً).
+   - الاسم: `GEMINI_API_KEY` — القيمة: مفتاح Gemini الخاص بك (اختياري).
+   - الاسم (نوع Text): `ALLOWED_ORIGINS` — القيمة:
+     ```
+     https://almylzero7-cpu.github.io
+     ```
 3. اضغط **Deploy / Save**.
+4. انسخ رابط الـ Worker الظاهر لديك (شكله يشبه):
+   ```
+   https://sanah-thalitha-tutor.<اسم-حسابك>.workers.dev
+   ```
 
-### 4) انسخ رابط الـ Worker
-ستجد رابطاً مشابهاً لـ:
-`https://sanah-thalitha-ai.<اسمك>.workers.dev`
+> **فحص سريع:** افتح الرابط في المتصفح؛ يجب أن ترى:
+> `{"ok":true,"mode":"cloudflare-worker","aiConfigured":true,"providers":[...]}`
 
-*(للتأكد أنه يعمل، افتحه في المتصفح مع `/api/health` في نهايته، يجب أن ترى `"ok": true` و `"aiConfigured": true`).*
+---
 
-### 5) اربطه بموقعك في GitHub Pages
-1. افتح مستودعك على GitHub: **Settings** ← **Secrets and variables** ← **Actions**.
-2. اختر تبويب **Variables** (وليس Secrets).
-3. أضف متغيراً جديداً:
-   - **Name:** `VITE_API_BASE_URL`
-   - **Value:** رابط الـ Worker (بدون `/` في النهاية).
-4. افتح تبويب **Actions** وشغّل آخر workflow مرة أخرى (**Re-run all jobs**).
+## الخطوة 4: ربط الرابط بمستودع GitHub Pages
+1. افتح مستودعك `almylzero7-cpu/e-3s-3` على GitHub.
+2. ادخل **Settings** > **Secrets and variables** > **Actions**.
+3. افتح تبويب **Variables** (وليس Secrets) ثم اضغط **New repository variable**.
+4. أضف المتغير التالي:
+   - Name: `VITE_API_BASE_URL`
+   - Value: رابط الـ Worker بدون شرطة `/` في النهاية، مثلاً:
+     `https://sanah-thalitha-tutor.yourname.workers.dev`
+5. افتح تبويب **Actions** وشغّل **Deploy Frontend to GitHub Pages** (أو ارفع أي تعديل إلى `main`).
 
-بعد انتهاء البناء بدقيقة، سيعمل المدرس الذكي مباشرة بنماذج **Groq (GPT-OSS + Qwen)** داخل موقعك `https://almylzero7-cpu.github.io/e-3s-3/` — وتُحفظ المحادثات وتقدم كل طالب تلقائياً في متصفحه!
+بعد انتهاء البناء بدقيقة، سيعمل **المدرس الذكي** مباشرة على `https://almylzero7-cpu.github.io/e-3s-3/` مجاناً وبشكل دائم، ويُحفظ تقدم الطالب وسجل محادثاته تلقائياً في جهازه.
+
+---
+
+## ملاحظات مهمة
+- لا تضع أبداً أي مفتاح API داخل GitHub أو داخل متغيرات تبدأ بـ `VITE_`.
+- إذا ظهرت رسالة CORS، تأكد أن `ALLOWED_ORIGINS` يحتوي على `https://almylzero7-cpu.github.io` فقط بدون `/e-3s-3/`.

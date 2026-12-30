@@ -1,27 +1,39 @@
 /**
- * Cloudflare Worker — Free & Permanent Groq AI Proxy for «سنة ثالثة علمي»
+ * Cloudflare Worker — Free Serverless AI Tutor Proxy for «سنة ثالثة علمي»
  *
- * Deployment (no physical server required, 100,000 free requests/day):
- * 1. Open https://dash.cloudflare.com -> Workers & Pages -> Create Worker.
- * 2. Paste this entire file and click Deploy.
- * 3. Settings -> Variables and Secrets -> Add Secret named: GROQ_API_KEY
- *    (get a free key from https://console.groq.com/keys — NEVER put keys in this file or GitHub).
- * 4. Optional Variable: ALLOWED_ORIGINS = https://almylzero7-cpu.github.io
- * 5. Put your Worker URL (e.g. https://sanah-thalitha-ai.yourname.workers.dev)
- *    in GitHub Repo -> Settings -> Secrets and variables -> Actions -> Variables -> VITE_API_BASE_URL.
+ * Zero dependencies, zero credit card, 100,000 free requests/day, no sleep.
+ * Copy-paste this entire file into Cloudflare Dashboard > Workers & Pages > Edit Code.
+ *
+ * Configure Encrypted Secrets in Worker Settings > Variables and Secrets:
+ *   - GEMINI_API_KEY       (optional, free key from Google AI Studio)
+ *   - GROQ_API_KEY         (optional, free fast key from console.groq.com)
+ *   - OPENROUTER_API_KEY   (optional, free fallback key from openrouter.ai)
+ * Optional Plaintext Variable:
+ *   - ALLOWED_ORIGINS      (comma-separated origins, e.g. "https://almylzero7-cpu.github.io")
+ *   - APP_URL              (optional public frontend URL for OpenRouter HTTP-Referer header)
  */
 
 const DEFAULT_ALLOWED_ORIGINS = [
   'https://almylzero7-cpu.github.io',
   'http://localhost:3000',
-  'http://127.0.0.1:3000',
+  'http://localhost:5173',
 ];
 
 const GROQ_MODELS = [
   'openai/gpt-oss-120b',
   'openai/gpt-oss-20b',
   'qwen/qwen3-32b',
+  'llama-3.3-70b-versatile',
 ];
+
+const OPENROUTER_MODELS = [
+  'meta-llama/llama-3.3-70b-instruct:free',
+  'deepseek/deepseek-chat-v3-0324:free',
+  'qwen/qwen-2.5-72b-instruct:free',
+  'openrouter/auto',
+];
+
+const ALLOWED_MODES = ['explain', 'hint', 'simpler', 'practice', 'analyze'];
 
 const LIBYAN_CURRICULUM_KNOWLEDGE = `
 المحتوى الرسمي المعتمد فقط (الوحدة الأولى — الصف الثالث الثانوي ليبيا):
@@ -45,7 +57,7 @@ const LIBYAN_CURRICULUM_KNOWLEDGE = `
    - Affirmative: used to + inf (repeated past habits no longer true)
    - Negative: didn't use to + inf
    - Question: Did + Subject + use to + inf?
-   - Comparatives: adj-er / more adj + than ... used to be | (not) as + adj + as ... used to be.
+   - Comparatives: adj-er / more adj + than ... used to be | (not) as + adj + as ... used to be. (films plural -> they used to be)
 5. Lesson 7: Eating Healthily (CB 15, WB 18-20) — Dr Samir Ramzi Article & Linking Words
    - 60% of British people overweight -> risk of diabetes.
    - Linking words: Giving opinions (In my opinion, I believe, Personally I think, Generally speaking), Listing points (Firstly, Let's start with, Secondly, Next, Furthermore, In addition, Finally), Discussing causes (One reason is that, Because of, This is caused by), Discussing results (As a result, Consequently, Therefore).
@@ -53,48 +65,65 @@ const LIBYAN_CURRICULUM_KNOWLEDGE = `
 6. Grammar Rules:
    - Past Simple: finished actions; ed / irregular; negative didn't + inf; question Did + subj + inf; verb be -> was/were (not didn't be).
    - Past Continuous: Subject + was/were + V-ing (I/He/She/It = was; You/We/They = were).
-   - Past Simple & Continuous (WB 7.B): while/as + Past Continuous (longer); when/and/and then + Past Simple (shorter).
-   - Phrasal Verbs (WB 12.A): Noun before OR after preposition (turn off the light / turn the light off). Pronoun MUST come BEFORE preposition (turn it off, NOT turn off it).
+   - Past Simple & Continuous together (WB 7.B): while/as + Past Continuous (longer); when/and/and then + Past Simple (shorter).
+   - Phrasal Verbs (WB 12.A, Tip 1): Noun object before OR after preposition (turn off the light / turn the light off). Pronoun object MUST come BEFORE preposition (turn it off, NOT turn off it).
    - Negative Prefixes: un (any letter), il (l: legal, literate), ir (r: regular, replaceable), im (m/p: moral, proper, polite, possible, patient), in (convenient, correct, dependent, expensive, efficient).
-   - Quantifiers: some/any/a lot of/plenty of/enough (both); a few/many (countable ONLY); a little/much (uncountable ONLY).
+   - Quantifiers: some/any/a lot of/plenty of/enough (both countable & uncountable); a few/many (countable ONLY); a little/much (uncountable ONLY).
 7. Verb Tables: Regular & Irregular verbs (lie يكذب: lied/lied vs lie يتمدد/يرقد: lay/lain).
 8. Certificate Exam (أسئلة الشهادة — إعداد المعلمة Basmet Farah): 67 سؤالاً (1–37 صح وخطأ، 38–67 اختيار من متعدد).
 `;
 
-function getAllowedOrigins(env) {
-  const fromEnv = (env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((o) => o.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
-  return fromEnv.length > 0 ? fromEnv : DEFAULT_ALLOWED_ORIGINS;
+export function parseAllowedOrigins(raw) {
+  const cleaned = typeof raw === 'string'
+    ? raw
+        .split(',')
+        .map((o) => o.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+    : [];
+  return cleaned.length > 0 ? cleaned : DEFAULT_ALLOWED_ORIGINS;
 }
 
-function buildCorsHeaders(request, env) {
-  const rawOrigin = request.headers.get('Origin') || '';
-  const origin = rawOrigin.replace(/\/+$/, '');
-  const allowed = getAllowedOrigins(env);
-  const isAllowed = origin && allowed.includes(origin);
-  const headers = {
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Content-Type': 'application/json; charset=utf-8',
-  };
-  if (isAllowed) {
-    headers['Access-Control-Allow-Origin'] = origin;
-    headers['Vary'] = 'Origin';
-    headers['Access-Control-Allow-Methods'] = 'GET, POST, DELETE, OPTIONS';
-    headers['Access-Control-Allow-Headers'] = 'Content-Type';
-    headers['Access-Control-Max-Age'] = '86400';
-  }
-  return { headers, isAllowed, hasOrigin: Boolean(origin) };
+export function isOriginAllowed(origin, allowedList) {
+  if (!origin) return false;
+  const normalized = origin.trim().replace(/\/+$/, '');
+  return allowedList.includes(normalized);
 }
 
-function json(data, status, headers) {
-  return new Response(JSON.stringify(data), { status, headers });
-}
-
-function stripReasoningTags(text) {
+export function stripThinkTags(text) {
+  if (typeof text !== 'string') return '';
   return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
+export function extractGeminiText(data) {
+  if (!data || typeof data !== 'object') return '';
+  if (typeof data.output_text === 'string' && data.output_text.trim()) {
+    return data.output_text.trim();
+  }
+  if (Array.isArray(data.steps)) {
+    const parts = [];
+    for (const step of data.steps) {
+      if (step && step.type === 'model_output' && Array.isArray(step.content)) {
+        for (const item of step.content) {
+          if (item && item.type === 'text' && typeof item.text === 'string') {
+            parts.push(item.text);
+          }
+        }
+      }
+    }
+    const joined = parts.join('\n').trim();
+    if (joined) return joined;
+  }
+  if (Array.isArray(data.outputs)) {
+    const parts = [];
+    for (const out of data.outputs) {
+      if (out && out.type === 'text' && typeof out.text === 'string') {
+        parts.push(out.text);
+      }
+    }
+    const joined = parts.join('\n').trim();
+    if (joined) return joined;
+  }
+  return '';
 }
 
 function buildSystemInstruction(lessonContext, mode) {
@@ -109,204 +138,350 @@ function buildSystemInstruction(lessonContext, mode) {
       ? 'الطلب الحالي: حلل إجابة الطالب خطوة بخطوة ووضّح سبب الخطأ أو الصواب.'
       : '';
 
-  return [
-    'أنت "المدرس الخصوصي الذكي" لمادة اللغة الإنجليزية لطلاب الصف الثالث الثانوي في ليبيا (المنهج الليبي).',
-    'تعامل مع الطالب بأسلوب هادئ وودود وواضح باللغة العربية مع كتابة الجمل والقواعد الإنجليزية بدقة.',
-    '',
-    'قواعد صارمة:',
-    '1. اعتمد أولاً وحصرياً على المحتوى التعليمي المرسل أدناه.',
-    '2. لا تخترع دروساً أو نصوصاً أو أسئلة وتدّعي أنها من المنهج الرسمي.',
-    '3. إذا سأل الطالب عن معلومة غير موجودة في المحتوى المرسل، صرّح بوضوح أنها "معلومة إضافية وليست من المحتوى الدراسي المرسل".',
-    '4. اشرح خطوة بخطوة كيف وصلنا إلى الحل.',
-    '5. نظّم ردك في فقرات قصيرة أو نقاط واضحة دون رموز ماركداون مثل ** أو ###.',
-    '',
-    LIBYAN_CURRICULUM_KNOWLEDGE,
-    '',
-    `سياق الدرس الحالي: ${lessonContext || 'صفحة المدرس الذكي العامة — الوحدة الأولى.'}`,
-    modeHint,
-  ]
-    .filter(Boolean)
-    .join('\n');
+  return `
+أنت "المدرس الخصوصي الذكي" لمادة اللغة الإنجليزية لطلاب الصف الثالث الثانوي في ليبيا (المنهج الليبي).
+تعامل مع الطالب بأسلوب هادئ وودود وواضح باللغة العربية مع كتابة الجمل والقواعد الإنجليزية بدقة.
+
+قواعد صارمة لا يجوز مخالفتها:
+1. اعتمد أولاً وحصرياً على المحتوى التعليمي المرسل أدناه.
+2. لا تخترع دروساً أو نصوصاً أو أسئلة وتدّعي أنها من المنهج الرسمي.
+3. إذا سأل الطالب عن معلومة غير موجودة في المحتوى المرسل، يجب أن تصرّح بوضوح أنها "معلومة إضافية وليست من المحتوى الدراسي المرسل".
+4. لا تعطِ الإجابة فقط؛ بل اشرح خطوة بخطوة كيف وصلنا إلى الحل.
+5. عند إعطاء أمثلة جديدة غير واردة حرفياً في الملفات، ميّزها بعبارة "(مثال توضيحي إضافي)".
+6. نظم ردك في فقرات قصيرة أو نقاط واضحة ومباشرة دون استخدام رموز الماركداون مثل ** أو ###.
+
+${LIBYAN_CURRICULUM_KNOWLEDGE}
+
+سياق الدرس الحالي الذي يدرسه الطالب الآن:
+${lessonContext || 'صفحة المدرس الذكي العامة — الوحدة الأولى.'}
+${modeHint}
+`.trim();
 }
 
-function getModelOrder(env) {
-  const custom = (env.GROQ_MODELS || '')
-    .split(',')
-    .map((m) => m.trim())
-    .filter(Boolean);
-  return custom.length > 0 ? custom : GROQ_MODELS;
+function normalizeHistory(rawHistory) {
+  if (!Array.isArray(rawHistory)) return [];
+  return rawHistory
+    .filter(
+      (m) =>
+        m &&
+        typeof m === 'object' &&
+        (m.role === 'user' || m.role === 'assistant') &&
+        typeof m.content === 'string' &&
+        m.content.trim().length > 0
+    )
+    .slice(-6)
+    .map((m) => ({
+      role: m.role,
+      content: m.content.trim().slice(0, 1500),
+    }));
 }
 
-async function askGroq({ env, message, history, lessonContext, mode }) {
-  const apiKey = (env.GROQ_API_KEY || '').trim();
-  if (!apiKey) {
+async function callGeminiInteractions({ apiKey, model, systemInstruction, history, message, timeoutMs, useLowThinking }) {
+  const input =
+    history.length > 0
+      ? [
+          ...history.map((m) => ({
+            type: m.role === 'user' ? 'user_input' : 'model_output',
+            content: [{ type: 'text', text: m.content }],
+          })),
+          { type: 'user_input', content: [{ type: 'text', text: message }] },
+        ]
+      : message;
+
+  const body = {
+    model,
+    input,
+    system_instruction: systemInstruction,
+    store: false,
+    ...(useLowThinking ? { generation_config: { thinking_level: 'low' } } : {}),
+  };
+
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+
+  if (!res.ok) {
+    throw new Error(`HTTP_${res.status}`);
+  }
+  const data = await res.json();
+  const text = extractGeminiText(data);
+  if (!text) {
+    throw new Error('EMPTY_MODEL_RESPONSE');
+  }
+  return text;
+}
+
+async function callOpenAICompatible({ url, apiKey, model, messages, extraHeaders, timeoutMs }) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+      ...(extraHeaders || {}),
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      temperature: 0.4,
+      max_tokens: 1100,
+    }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+
+  if (!res.ok) {
+    throw new Error(`HTTP_${res.status}`);
+  }
+  const data = await res.json();
+  const raw = data?.choices?.[0]?.message?.content ?? '';
+  const text = stripThinkTags(raw);
+  if (!text) {
+    throw new Error('EMPTY_MODEL_RESPONSE');
+  }
+  return text;
+}
+
+function getConfiguredProviders(env) {
+  const list = [];
+  if (env.GEMINI_API_KEY?.trim()) list.push('gemini');
+  if (env.GROQ_API_KEY?.trim()) list.push('groq');
+  if (env.OPENROUTER_API_KEY?.trim()) list.push('openrouter');
+  return list;
+}
+
+function corsHeaders(origin, allowedList) {
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+  };
+  if (origin && isOriginAllowed(origin, allowedList)) {
+    headers['Access-Control-Allow-Origin'] = origin.trim().replace(/\/+$/, '');
+    headers['Vary'] = 'Origin';
+    headers['Access-Control-Allow-Methods'] = 'GET,POST,DELETE,OPTIONS';
+    headers['Access-Control-Allow-Headers'] = 'Content-Type';
+  }
+  return headers;
+}
+
+function jsonResponse(payload, status, origin, allowedList) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...corsHeaders(origin, allowedList),
+    },
+  });
+}
+
+async function askTutor(env, { message, history, lessonContext, mode }) {
+  const providers = getConfiguredProviders(env);
+  if (providers.length === 0) {
     throw new Error('MISSING_API_KEY');
   }
 
-  const safeHistory = Array.isArray(history)
-    ? history
-        .slice(-8)
-        .filter((m) => m && typeof m.content === 'string' && (m.role === 'user' || m.role === 'assistant'))
-        .map((m) => ({ role: m.role, content: m.content.slice(0, 1500) }))
-    : [];
-
-  const messages = [
-    { role: 'system', content: buildSystemInstruction(lessonContext, mode) },
-    ...safeHistory,
+  const systemInstruction = buildSystemInstruction(lessonContext, mode);
+  const chatMessages = [
+    { role: 'system', content: systemInstruction },
+    ...history,
     { role: 'user', content: message },
   ];
 
-  const models = getModelOrder(env);
-  const errors = [];
+  const failures = [];
+  const geminiKey = env.GEMINI_API_KEY?.trim();
+  const groqKey = env.GROQ_API_KEY?.trim();
+  const openRouterKey = env.OPENROUTER_API_KEY?.trim();
 
-  for (const model of models) {
+  // 1) Primary fast model: Gemini 3.5 Flash-Lite (~5s)
+  if (geminiKey) {
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 18000);
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature: 0.4,
-          max_tokens: 900,
-        }),
-        signal: controller.signal,
+      const reply = await callGeminiInteractions({
+        apiKey: geminiKey,
+        model: 'gemini-3.5-flash-lite',
+        systemInstruction,
+        history,
+        message,
+        timeoutMs: 12000,
+        useLowThinking: false,
       });
-      clearTimeout(timeoutId);
-
-      if (!res.ok) {
-        errors.push(`${model}:HTTP_${res.status}`);
-        continue;
-      }
-
-      const data = await res.json();
-      const rawContent = data?.choices?.[0]?.message?.content || '';
-      const reply = stripReasoningTags(String(rawContent));
-      if (reply) {
-        return { reply, model };
-      }
-      errors.push(`${model}:EMPTY`);
+      return { reply, provider: 'gemini-3.5-flash-lite' };
     } catch (err) {
-      errors.push(`${model}:${err?.name || 'ERR'}`);
+      failures.push(`gemini-3.5-flash-lite:${err instanceof Error ? err.message.slice(0, 60) : 'error'}`);
     }
   }
 
-  if (errors.length > 0 && errors.every((e) => e.includes('429'))) {
-    throw new Error('RATE_LIMITED');
+  // 2) Secondary fast fallback: Groq (free, no credit card, ultra-fast)
+  if (groqKey) {
+    for (const model of GROQ_MODELS) {
+      try {
+        const reply = await callOpenAICompatible({
+          url: 'https://api.groq.com/openai/v1/chat/completions',
+          apiKey: groqKey,
+          model,
+          messages: chatMessages,
+          timeoutMs: 9000,
+        });
+        return { reply, provider: `groq/${model}` };
+      } catch (err) {
+        failures.push(`groq/${model}:${err instanceof Error ? err.message.slice(0, 60) : 'error'}`);
+      }
+    }
   }
-  throw new Error('ALL_MODELS_FAILED');
+
+  // 3) Tertiary fallback: OpenRouter free models
+  if (openRouterKey) {
+    const appUrl = env.APP_URL?.trim() || 'https://almylzero7-cpu.github.io/e-3s-3/';
+    for (const model of OPENROUTER_MODELS) {
+      try {
+        const reply = await callOpenAICompatible({
+          url: 'https://openrouter.ai/api/v1/chat/completions',
+          apiKey: openRouterKey,
+          model,
+          messages: chatMessages,
+          timeoutMs: 9000,
+          extraHeaders: {
+            'HTTP-Referer': appUrl,
+            'X-Title': 'Sanah Thalitha Ilmi',
+          },
+        });
+        return { reply, provider: `openrouter/${model}` };
+      } catch (err) {
+        failures.push(`openrouter/${model}:${err instanceof Error ? err.message.slice(0, 60) : 'error'}`);
+      }
+    }
+  }
+
+  // 4) Last-resort Gemini fallback: gemini-helium
+  if (geminiKey) {
+    try {
+      const reply = await callGeminiInteractions({
+        apiKey: geminiKey,
+        model: 'gemini-helium',
+        systemInstruction,
+        history,
+        message,
+        timeoutMs: 20000,
+        useLowThinking: true,
+      });
+      return { reply, provider: 'gemini-helium' };
+    } catch (err) {
+      failures.push(`gemini-helium:${err instanceof Error ? err.message.slice(0, 60) : 'error'}`);
+    }
+  }
+
+  if (failures.length > 0 && failures.every((f) => f.includes('429'))) {
+    throw new Error('RESOURCE_EXHAUSTED');
+  }
+  throw new Error('ALL_PROVIDERS_FAILED');
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const { headers, isAllowed, hasOrigin } = buildCorsHeaders(request, env);
+    const origin = request.headers.get('Origin') || '';
+    const allowedList = parseAllowedOrigins(env.ALLOWED_ORIGINS);
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: isAllowed || !hasOrigin ? 204 : 403, headers });
+      const allowed = origin ? isOriginAllowed(origin, allowedList) : true;
+      return new Response(null, {
+        status: allowed ? 204 : 403,
+        headers: corsHeaders(origin, allowedList),
+      });
     }
 
-    if (hasOrigin && !isAllowed) {
-      return json({ error: 'النطاق غير مصرح له باستخدام هذه الخدمة.' }, 403, headers);
+    if (origin && !isOriginAllowed(origin, allowedList)) {
+      return jsonResponse({ error: 'النطاق غير مسموح به.' }, 403, origin, allowedList);
     }
 
-    if (url.pathname === '/' || url.pathname === '/api/health') {
-      return json(
+    const providers = getConfiguredProviders(env);
+
+    // Health check endpoint
+    if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/api/health')) {
+      return jsonResponse(
         {
           ok: true,
-          service: 'sanah-thalitha-ai-worker',
-          provider: 'groq',
-          stateless: true,
-          aiConfigured: Boolean((env.GROQ_API_KEY || '').trim()),
-          models: getModelOrder(env),
+          mode: 'cloudflare-worker',
+          aiConfigured: providers.length > 0,
+          providers,
         },
         200,
-        headers
+        origin,
+        allowedList
       );
     }
 
+    // Stateless history endpoints (chat history persists in student's browser localStorage)
     if (url.pathname === '/api/tutor/history') {
       if (request.method === 'GET') {
-        return json({ ok: true, stateless: true, messages: [] }, 200, headers);
+        return jsonResponse({ messages: [], stateless: true }, 200, origin, allowedList);
       }
       if (request.method === 'DELETE') {
-        return json({ ok: true, stateless: true }, 200, headers);
+        return jsonResponse({ ok: true, stateless: true }, 200, origin, allowedList);
       }
-      return json({ error: 'طريقة الطلب غير مدعومة.' }, 405, headers);
     }
 
-    if (url.pathname === '/api/tutor' && request.method === 'POST') {
-      let body;
+    // AI Tutor endpoint
+    if (request.method === 'POST' && url.pathname === '/api/tutor') {
+      let body = null;
       try {
         body = await request.json();
       } catch {
-        return json({ error: 'صيغة الطلب غير صالحة.' }, 400, headers);
+        return jsonResponse({ error: 'بيانات الطلب غير صالحة.' }, 400, origin, allowedList);
       }
 
-      const message = typeof body?.message === 'string' ? body.message.trim().slice(0, 2000) : '';
-      if (!message) {
-        return json({ error: 'الرجاء كتابة سؤالك أولاً.' }, 400, headers);
+      const rawMessage = typeof body?.message === 'string' ? body.message.trim() : '';
+      if (!rawMessage) {
+        return jsonResponse({ error: 'الرجاء كتابة سؤالك أولاً.' }, 400, origin, allowedList);
       }
 
-      const allowedModes = ['explain', 'hint', 'simpler', 'practice', 'analyze'];
-      const mode = allowedModes.includes(body?.mode) ? body.mode : undefined;
+      const cleanMessage = rawMessage.slice(0, 2000);
+      const history = normalizeHistory(body?.history);
       const lessonContext =
         typeof body?.lessonContext === 'string' ? body.lessonContext.slice(0, 1500) : undefined;
+      const mode = ALLOWED_MODES.includes(body?.mode) ? body.mode : undefined;
 
       try {
-        const result = await askGroq({
-          env,
-          message,
-          history: body?.history,
-          lessonContext,
-          mode,
-        });
-        return json(
-          {
-            ok: true,
-            stateless: true,
-            provider: 'groq',
-            model: result.model,
-            reply: result.reply,
-          },
+        const result = await askTutor(env, { message: cleanMessage, history, lessonContext, mode });
+        return jsonResponse(
+          { reply: result.reply, provider: result.provider, stateless: true },
           200,
-          headers
+          origin,
+          allowedList
         );
       } catch (err) {
-        const code = err instanceof Error ? err.message : 'ERR';
-        if (code === 'MISSING_API_KEY') {
-          return json(
+        const msg = err instanceof Error ? err.message : 'ERROR';
+        if (msg === 'MISSING_API_KEY') {
+          return jsonResponse(
             {
-              error: 'لم تتم إضافة المتغير السري GROQ_API_KEY في إعدادات Cloudflare Worker بعد.',
+              error:
+                'خدمة المدرس الذكي غير مربوطة بمفتاح API بعد. أضف GROQ_API_KEY أو GEMINI_API_KEY داخل إعدادات Cloudflare Worker.',
             },
             503,
-            headers
+            origin,
+            allowedList
           );
         }
-        if (code === 'RATE_LIMITED') {
-          return json(
-            {
-              error: 'تم الوصول للحد المؤقت لـ Groq. يرجى الانتظار دقيقة والمحاولة مرة أخرى.',
-            },
+        if (msg === 'RESOURCE_EXHAUSTED') {
+          return jsonResponse(
+            { error: 'تم الوصول للحد المؤقت للخدمة المجانية. يرجى المحاولة بعد قليل.' },
             429,
-            headers
+            origin,
+            allowedList
           );
         }
-        return json(
-          {
-            error: 'تعذر الحصول على رد من نماذج Groq حالياً. يرجى المحاولة مرة أخرى.',
-          },
-          502,
-          headers
+        return jsonResponse(
+          { error: 'تعذر الحصول على رد من المدرس الذكي حالياً. يرجى إعادة المحاولة.' },
+          500,
+          origin,
+          allowedList
         );
       }
     }
 
-    return json({ error: 'المسار غير موجود.' }, 404, headers);
+    return jsonResponse({ error: 'المسار غير موجود.' }, 404, origin, allowedList);
   },
 };

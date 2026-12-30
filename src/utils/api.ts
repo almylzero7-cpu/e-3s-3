@@ -1,7 +1,8 @@
 /**
- * Helper to resolve backend API URLs across both same-origin (local / AI Studio)
- * and split-origin (GitHub Pages frontend + separate Express backend) deployments.
- * Set VITE_API_BASE_URL (public backend origin only, never secrets) when building for GitHub Pages.
+ * Helpers to resolve backend API URLs across:
+ * 1. Same-origin Express + SQLite (local dev / AI Studio)
+ * 2. Split-origin Express + SQLite (GitHub Pages + Docker/VPS backend)
+ * 3. Split-origin Cloudflare Workers AI proxy (GitHub Pages + *.workers.dev, progress stored locally)
  */
 export function buildApiUrl(base: string, path: string): string {
   const cleanBase = base.trim().replace(/\/+$/, '');
@@ -9,14 +10,26 @@ export function buildApiUrl(base: string, path: string): string {
   return `${cleanBase}${cleanPath}`;
 }
 
-export function isStaticOnlyHost(): boolean {
-  const envBase = (import.meta.env?.VITE_API_BASE_URL ?? '').trim();
-  if (envBase) return false;
-  if (typeof window === 'undefined') return false;
-  return window.location.hostname.toLowerCase().endsWith('.github.io');
+export function getApiBase(): string {
+  return (import.meta.env?.VITE_API_BASE_URL ?? '').trim();
+}
+
+export function isWorkerBaseUrl(base: string): boolean {
+  const clean = base.trim().toLowerCase();
+  if (!clean) return false;
+  try {
+    const parsed = new URL(clean);
+    return parsed.hostname.endsWith('.workers.dev');
+  } catch {
+    return clean.includes('.workers.dev');
+  }
+}
+
+export function isStaticOnlyHost(hostname: string, apiBase: string): boolean {
+  if (apiBase.trim().length > 0) return false;
+  return hostname.toLowerCase().endsWith('.github.io');
 }
 
 export function apiUrl(path: string): string {
-  const envBase = import.meta.env?.VITE_API_BASE_URL ?? '';
-  return buildApiUrl(envBase, path);
+  return buildApiUrl(getApiBase(), path);
 }

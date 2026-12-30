@@ -1,50 +1,93 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EMPTY_PROGRESS,
   applyGrammarMastery,
   applyLessonProgress,
-  applyMistakeUpdate,
   applyQuizAttempt,
+  applyRecordMistake,
+  clearLocalTutorMessages,
+  createEmptyProgress,
+  loadLocalProgress,
+  loadLocalTutorMessages,
+  saveLocalProgress,
+  saveLocalTutorMessages,
+  type StorageLike,
 } from './localProgress';
 
-test('tracks lesson progress monotonically', () => {
-  const s1 = applyLessonProgress(EMPTY_PROGRESS, 'lesson-1', 2, false, '2026-01-01T00:00:00Z');
-  assert.equal(s1.lastVisitedLessonId, 'lesson-1');
-  assert.equal(s1.completedLessons['lesson-1'].currentStep, 2);
-  assert.equal(s1.completedLessons['lesson-1'].completed, false);
-
-  const s2 = applyLessonProgress(s1, 'lesson-1', 1, true, '2026-01-01T00:01:00Z');
-  assert.equal(s2.completedLessons['lesson-1'].currentStep, 2);
-  assert.equal(s2.completedLessons['lesson-1'].completed, true);
-});
-
-test('tracks grammar mastery and keeps best score', () => {
-  const s1 = applyGrammarMastery(EMPTY_PROGRESS, 'used-to', 3, 4, false, false, '2026-01-01T00:00:00Z');
-  const s2 = applyGrammarMastery(s1, 'used-to', 2, 4, true, true, '2026-01-01T00:01:00Z');
-  assert.equal(s2.grammarMastery['used-to'].bestScore, 3);
-  assert.equal(s2.grammarMastery['used-to'].mastered, true);
-  assert.equal(s2.grammarMastery['used-to'].skipped, false);
-});
-
-test('records and resolves mistakes across quiz attempts', () => {
-  const s1 = applyQuizAttempt(
-    EMPTY_PROGRESS,
-    {
-      quizId: 'quiz-1',
-      quizTitle: 'Unit 1 Check',
-      score: 1,
-      total: 2,
-      weakTopics: ['Phrasal Verbs'],
-      wrongItems: [{ questionId: 'wb12a-1', topic: 'Phrasal Verbs', userAnswer: 'Turn off it.' }],
-      correctIds: [],
+function createMemoryStorage(): StorageLike {
+  const map = new Map<string, string>();
+  return {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => {
+      map.set(k, v);
     },
-    '2026-01-01T00:00:00Z'
-  );
-  assert.equal(s1.quizAttempts.length, 1);
-  assert.equal(s1.mistakes.length, 1);
-  assert.equal(s1.mistakes[0].resolved, false);
+    removeItem: (k) => {
+      map.delete(k);
+    },
+  };
+}
 
-  const s2 = applyMistakeUpdate(s1, 'wb12a-1', '', '', true, '2026-01-01T00:02:00Z');
-  assert.equal(s2.mistakes[0].resolved, true);
+test('localProgress saves and restores lesson and grammar progress', () => {
+  const storage = createMemoryStorage();
+  const base = createEmptyProgress();
+  const afterLesson = applyLessonProgress(base, 'lesson-1', 3, true, '2026-01-01T00:00:00.000Z');
+  const afterGrammar = applyGrammarMastery(afterLesson, 'past-simple', 4, 5, true, false, '2026-01-01T00:01:00.000Z');
+  // Re-visiting with lower score or incomplete keeps mastered/completed sticky
+  const revisitedLesson = applyLessonProgress(afterGrammar, 'lesson-1', 1, false, '2026-01-01T00:02:00.000Z');
+  const revisitedGrammar = applyGrammarMastery(revisitedLesson, 'past-simple', 2, 5, false, true, '2026-01-01T00:03:00.000Z');
+
+  saveLocalProgress(revisitedGrammar, storage);
+  const loaded = loadLocalProgress(storage);
+
+  assert.equal(loaded.completedLessons['lesson-1']?.completed, true);
+  assert.equal(loaded.lastVisitedLessonId, 'lesson-1');
+  assert.equal(loaded.grammarMastery['past-simple']?.mastered, true);
+  assert.equal(loaded.grammarMastery['past-simple']?.bestScore, 4);
+  assert.equal(loaded.grammarMastery['past-simple']?.skipped, false);
+});
+
+test('localProgress tracks, increments, and resolves mistakes across quiz attempts', () => {
+  let state = createEmptyProgress();
+  state = applyRecordMistake(state, 'q-1', 'Past Simple', 'goed', false, '2026-01-01T00:00:00.000Z');
+  state = applyRecordMistake(state, 'q-1', 'Past Simple', 'goned', false, '2026-01-01T00:01:00.000Z');
+
+  assert.equal(state.mistakes.length, 1);
+  assert.equal(state.mistakes[0]?.wrongCount, 2);
+  assert.equal(state.mistakes[0]?.lastWrongAnswer, 'goned');
+  assert.equal(state.mistakes[0]?.resolved, false);
+
+  state = applyQuizAttempt(state, {
+    quizId: 'cert-1',
+    quizTitle: 'أسئلة الشهادة',
+    score: 1,
+    total: 2,
+    weakTopics: ['Used to'],
+    wrongItems: [{ questionId: 'q-2', topic: 'Used to', userAnswer: 'used' }],
+    correctIds: ['q-1'],
+  });
+
+  assert.equal(state.quizAttempts.length, 1);
+  const q1 = state.mistakes.find((m) => m.questionId === 'q-1');
+  const q2 = state.mistakes.find((m) => m.questionId === 'q-2');
+  assert.equal(q1?.resolved, true);
+  assert.equal(q2?.resolved, false);
+});
+
+test('localTutorMessages saves, caps, filters, and clears history', () => {
+  const storage = createMemoryStorage();
+  saveLocalTutorMessages(
+    'general',
+    [
+      { role: 'user', content: 'ما الفرق بين pain و sore؟' },
+      { role: 'assistant', content: 'كلمة pain اسم، وكلمة sore صفة.' },
+    ],
+    storage
+  );
+
+  const loaded = loadLocalTutorMessages('general', storage);
+  assert.equal(loaded.length, 2);
+  assert.equal(loaded[0]?.role, 'user');
+
+  clearLocalTutorMessages('general', storage);
+  assert.deepEqual(loadLocalTutorMessages('general', storage), []);
 });

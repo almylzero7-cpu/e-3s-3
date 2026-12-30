@@ -32,6 +32,22 @@ const OPENROUTER_MODELS = [
   'openrouter/auto',
 ];
 
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`TIMEOUT_${label}`)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 const LIBYAN_CURRICULUM_KNOWLEDGE = `
 المحتوى الرسمي المعتمد فقط (الوحدة الأولى — الصف الثالث الثانوي ليبيا):
 1. Lesson 1: Accidents (CB 8-9, WB 4-5)
@@ -54,20 +70,20 @@ const LIBYAN_CURRICULUM_KNOWLEDGE = `
    - Affirmative: used to + inf (repeated past habits no longer true)
    - Negative: didn't use to + inf
    - Question: Did + Subject + use to + inf?
-   - Comparatives: adj-er / more adj + than ... used to be | (not) as + adj + as ... used to be (WB 17.B: life, films, streets, towns, doctors). Note: films is plural so "they used to be" is grammatically accurate.
+   - Comparatives: adj-er / more adj + than ... used to be | (not) as + adj + as ... used to be. (films plural -> they used to be)
 5. Lesson 7: Eating Healthily (CB 15, WB 18-20) — Dr Samir Ramzi Article & Linking Words
    - 60% of British people overweight -> risk of diabetes.
-   - Linking words categories: Giving opinions (In my opinion, I believe, Personally I think, Generally speaking), Listing points (Firstly, Let's start with, In the first place, Secondly, Next, In addition, Furthermore, On top of that, Thirdly, Finally, Lastly, Last but not least), Discussing causes (One reason is that, Because of, This is caused by), Discussing results (As a result, Consequently, Therefore).
+   - Linking words: Giving opinions (In my opinion, I believe, Personally I think, Generally speaking), Listing points (Firstly, Let's start with, Secondly, Next, Furthermore, In addition, Finally), Discussing causes (One reason is that, Because of, This is caused by), Discussing results (As a result, Consequently, Therefore).
    - WB 18.A: 1(b) people who have made themselves ill, 2(b) overweight/diabetes, 3(a) no longer take enough exercise, 4(c) destroying people's health, 5(a) unless they take proper care.
 6. Grammar Rules:
-   - Past Simple: finished actions; ed / irregular; negative didn't + inf; question Did + subj + inf; verb be -> was/were (not didn't be). Includes 20 negative & 20 question drills.
+   - Past Simple: finished actions; ed / irregular; negative didn't + inf; question Did + subj + inf; verb be -> was/were (not didn't be).
    - Past Continuous: Subject + was/were + V-ing (I/He/She/It = was; You/We/They = were).
    - Past Simple & Continuous together (WB 7.B): while/as + Past Continuous (longer); when/and/and then + Past Simple (shorter).
    - Phrasal Verbs (WB 12.A, Tip 1): Noun object before OR after preposition (turn off the light / turn the light off). Pronoun object MUST come BEFORE preposition (turn it off, NOT turn off it).
    - Negative Prefixes: un (any letter), il (l: legal, literate), ir (r: regular, replaceable), im (m/p: moral, proper, polite, possible, patient), in (convenient, correct, dependent, expensive, efficient).
    - Quantifiers: some/any/a lot of/plenty of/enough (both countable & uncountable); a few/many (countable ONLY); a little/much (uncountable ONLY).
-7. Verb Tables: Regular & Irregular verbs (awake->find, fly->read, ride->write, learn->point, complete->fill). Note distinction: lie (يكذب: lied/lied) vs lie (يتمدد/يرقد: lay/lain).
-8. Certificate Exam (أسئلة الشهادة — إعداد المعلمة Basmet Farah): 67 سؤالاً (1–37 صح وخطأ، 38–67 اختيار من متعدد) تغطي مفردات الدرس 1، التدخين، الأفعال المركبة، الماضي البسيط والمستمر، البادئات المنفية، محددات الكمية، used to والمقارنة، وأدوات الربط.
+7. Verb Tables: Regular & Irregular verbs (lie يكذب: lied/lied vs lie يتمدد/يرقد: lay/lain).
+8. Certificate Exam (أسئلة الشهادة — إعداد المعلمة Basmet Farah): 67 سؤالاً (1–37 صح وخطأ، 38–67 اختيار من متعدد).
 `;
 
 interface ChatMessage {
@@ -81,6 +97,7 @@ async function callOpenAICompatible(params: {
   model: string;
   messages: ChatMessage[];
   extraHeaders?: Record<string, string>;
+  timeoutMs?: number;
 }): Promise<string> {
   const res = await fetch(params.url, {
     method: 'POST',
@@ -93,14 +110,13 @@ async function callOpenAICompatible(params: {
       model: params.model,
       messages: params.messages,
       temperature: 0.4,
-      max_tokens: 900,
+      max_tokens: 1100,
     }),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(params.timeoutMs ?? 8000),
   });
 
   if (!res.ok) {
-    const statusText = `${res.status}`;
-    throw new Error(`HTTP_${statusText}`);
+    throw new Error(`HTTP_${res.status}`);
   }
 
   const data = (await res.json()) as {
@@ -136,7 +152,7 @@ function buildSystemInstruction(lessonContext?: string, mode?: string): string {
 3. إذا سأل الطالب عن معلومة غير موجودة في المحتوى المرسل، يجب أن تصرّح بوضوح أنها "معلومة إضافية وليست من المحتوى الدراسي المرسل".
 4. لا تعطِ الإجابة فقط؛ بل اشرح خطوة بخطوة كيف وصلنا إلى الحل.
 5. عند إعطاء أمثلة جديدة غير واردة حرفياً في الملفات، ميّزها بعبارة "(مثال توضيحي إضافي)".
-6. نظم ردك في فقرات قصيرة أو نقاط مرقمة واضحة ومريحة للقراءة دون استخدام رموز الماركداون مثل ** أو ###.
+6. نظم ردك في فقرات قصيرة أو نقاط واضحة ومباشرة دون استخدام رموز الماركداون مثل ** أو ###.
 
 ${LIBYAN_CURRICULUM_KNOWLEDGE}
 
@@ -157,7 +173,7 @@ export async function askTutor(params: {
   }
 
   const systemInstruction = buildSystemInstruction(params.lessonContext, params.mode);
-  const recentHistory = params.history.slice(-8);
+  const recentHistory = params.history.slice(-6);
   const chatMessages: ChatMessage[] = [
     { role: 'system', content: systemInstruction },
     ...recentHistory.map((m) => ({
@@ -169,43 +185,53 @@ export async function askTutor(params: {
 
   const failures: string[] = [];
 
-  // 1) Primary: Gemini via @google/genai
-  const geminiClient = getGeminiClient();
-  if (geminiClient) {
-    try {
-      const input =
-        recentHistory.length > 0
-          ? [
-              ...recentHistory.map((m) =>
-                m.role === 'user'
-                  ? { type: 'user_input' as const, content: [{ type: 'text' as const, text: m.content }] }
-                  : { type: 'model_output' as const, content: [{ type: 'text' as const, text: m.content }] }
-              ),
-              { type: 'user_input' as const, content: [{ type: 'text' as const, text: params.message }] },
-            ]
-          : params.message;
+  const callGeminiModel = async (model: string, timeoutMs: number, useLowThinking = false) => {
+    const geminiClient = getGeminiClient();
+    if (!geminiClient) return null;
+    const input =
+      recentHistory.length > 0
+        ? [
+            ...recentHistory.map((m) =>
+              m.role === 'user'
+                ? { type: 'user_input' as const, content: [{ type: 'text' as const, text: m.content }] }
+                : { type: 'model_output' as const, content: [{ type: 'text' as const, text: m.content }] }
+            ),
+            { type: 'user_input' as const, content: [{ type: 'text' as const, text: params.message }] },
+          ]
+        : params.message;
 
-      const interaction = await geminiClient.interactions.create({
-        model: 'gemini-helium',
+    const interaction = await withTimeout(
+      geminiClient.interactions.create({
+        model,
         input,
         system_instruction: systemInstruction,
-        generation_config: { thinking_level: 'low' },
+        ...(useLowThinking ? { generation_config: { thinking_level: 'low' as const } } : {}),
         store: false,
-      });
+      }),
+      timeoutMs,
+      model
+    );
 
-      const text = interaction.output_text?.trim();
-      if (text) {
-        return text;
-      }
-      failures.push('gemini-helium:empty');
+    const text = interaction.output_text?.trim();
+    if (!text) {
+      throw new Error('EMPTY_MODEL_RESPONSE');
+    }
+    return text;
+  };
+
+  // 1) Primary fast model: gemini-3.5-flash-lite (~5s vs 25-48s on gemini-helium)
+  if (process.env.GEMINI_API_KEY?.trim()) {
+    try {
+      const text = await callGeminiModel('gemini-3.5-flash-lite', 12000, false);
+      if (text) return text;
     } catch (err) {
       const reason = err instanceof Error ? err.message.slice(0, 80) : 'error';
-      console.warn(`AI fallback: gemini-helium failed (${reason})`);
-      failures.push(`gemini-helium:${reason}`);
+      console.warn(`AI fallback: gemini-3.5-flash-lite failed (${reason})`);
+      failures.push(`gemini-3.5-flash-lite:${reason}`);
     }
   }
 
-  // 2) Secondary automatic fallback: Groq models
+  // 2) Secondary fast fallback: Groq (8s timeout per model)
   const groqKey = process.env.GROQ_API_KEY?.trim();
   if (groqKey) {
     for (const model of GROQ_MODELS) {
@@ -215,6 +241,7 @@ export async function askTutor(params: {
           apiKey: groqKey,
           model,
           messages: chatMessages,
+          timeoutMs: 8000,
         });
       } catch (err) {
         const reason = err instanceof Error ? err.message.slice(0, 80) : 'error';
@@ -224,7 +251,7 @@ export async function askTutor(params: {
     }
   }
 
-  // 3) Tertiary automatic fallback: OpenRouter models
+  // 3) Tertiary fallback: OpenRouter (8s timeout per model)
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
   if (openRouterKey) {
     const appUrl = process.env.APP_URL?.trim() || 'http://localhost:3000';
@@ -235,6 +262,7 @@ export async function askTutor(params: {
           apiKey: openRouterKey,
           model,
           messages: chatMessages,
+          timeoutMs: 8000,
           extraHeaders: {
             'HTTP-Referer': appUrl,
             'X-Title': 'Sanah Thalitha Ilmi',
@@ -245,6 +273,18 @@ export async function askTutor(params: {
         console.warn(`AI fallback: openrouter/${model} failed (${reason})`);
         failures.push(`openrouter/${model}:${reason}`);
       }
+    }
+  }
+
+  // 4) Last-resort Gemini fallback: gemini-helium (only if faster options all failed)
+  if (process.env.GEMINI_API_KEY?.trim()) {
+    try {
+      const text = await callGeminiModel('gemini-helium', 20000, true);
+      if (text) return text;
+    } catch (err) {
+      const reason = err instanceof Error ? err.message.slice(0, 80) : 'error';
+      console.warn(`AI fallback: gemini-helium failed (${reason})`);
+      failures.push(`gemini-helium:${reason}`);
     }
   }
 
