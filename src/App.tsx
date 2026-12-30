@@ -18,7 +18,16 @@ import { AppSection, ProgressSnapshot, SourceImage } from './data/types';
 import { LESSONS } from './data/lessons';
 import { GRAMMAR_RULES } from './data/grammar';
 import { calculateOverallProgress } from './utils/quizLogic';
-import { apiUrl } from './utils/api';
+import { apiUrl, isStaticOnlyHost } from './utils/api';
+import {
+  EMPTY_PROGRESS,
+  applyGrammarMastery,
+  applyLessonProgress,
+  applyMistakeUpdate,
+  applyQuizAttempt,
+  loadLocalProgress,
+  saveLocalProgress,
+} from './utils/localProgress';
 import { DashboardView } from './components/DashboardView';
 import { LessonsView } from './components/LessonsView';
 import { GrammarView } from './components/GrammarView';
@@ -29,14 +38,6 @@ import { VerbsView } from './components/VerbsView';
 import { SourcesView } from './components/SourcesView';
 import { TutorPanel } from './components/TutorPanel';
 import { SourceViewerModal } from './components/SourceViewerModal';
-
-const EMPTY_PROGRESS: ProgressSnapshot = {
-  completedLessons: {},
-  grammarMastery: {},
-  quizAttempts: [],
-  mistakes: [],
-  lastVisitedLessonId: null,
-};
 
 const NAV_ITEMS: { id: AppSection; label: string; icon: typeof BookOpen }[] = [
   { id: 'dashboard', label: 'نظرة عامة', icon: LayoutDashboard },
@@ -57,6 +58,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sourceModalImage, setSourceModalImage] = useState<SourceImage | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [backendMode, setBackendMode] = useState<'checking' | 'remote' | 'local'>('checking');
 
   // Dark / Light mode (defaults to calm dark AI workspace theme)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -95,19 +97,29 @@ export default function App() {
     contextText: 'المنهج الليبي للصف الثالث الثانوي — الوحدة الأولى.',
   });
 
-  // Load persisted progress from SQLite backend
+  // Load persisted progress from SQLite backend, or silently fall back to localStorage on GitHub Pages
   useEffect(() => {
+    if (isStaticOnlyHost()) {
+      setBackendMode('local');
+      setProgress(loadLocalProgress());
+      setApiError(null);
+      return;
+    }
     fetch(apiUrl('/api/progress'))
-      .then((res) => {
-        if (!res.ok) throw new Error('status');
+      .then(async (res) => {
+        const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
+        if (!res.ok || !isJson) throw new Error('static-host');
         return res.json();
       })
       .then((data: ProgressSnapshot) => {
+        setBackendMode('remote');
         setProgress(data);
         setApiError(null);
       })
       .catch(() => {
-        setApiError('تعذر الاتصال بقاعدة البيانات المحلية لحفظ التقدم مؤقتاً.');
+        setBackendMode('local');
+        setProgress(loadLocalProgress());
+        setApiError(null);
       });
   }, []);
 
@@ -118,8 +130,20 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const commitLocalProgress = useCallback((updater: (prev: ProgressSnapshot) => ProgressSnapshot) => {
+    setProgress((prev) => {
+      const next = updater(prev);
+      saveLocalProgress(next);
+      return next;
+    });
+  }, []);
+
   const handleSaveLessonProgress = useCallback(
     async (lessonId: string, currentStep: number, completed: boolean) => {
+      if (backendMode === 'local') {
+        commitLocalProgress((prev) => applyLessonProgress(prev, lessonId, currentStep, completed));
+        return;
+      }
       try {
         const res = await fetch(apiUrl('/api/progress/lesson'), {
           method: 'POST',
@@ -129,12 +153,15 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           setProgress(data);
+          return;
         }
+        commitLocalProgress((prev) => applyLessonProgress(prev, lessonId, currentStep, completed));
       } catch {
-        // Ignore transient write errors
+        setBackendMode('local');
+        commitLocalProgress((prev) => applyLessonProgress(prev, lessonId, currentStep, completed));
       }
     },
-    []
+    [backendMode, commitLocalProgress]
   );
 
   const handleSaveGrammarMastery = useCallback(
@@ -145,6 +172,12 @@ export default function App() {
       mastered: boolean,
       skipped: boolean
     ) => {
+      if (backendMode === 'local') {
+        commitLocalProgress((prev) =>
+          applyGrammarMastery(prev, grammarId, score, total, mastered, skipped)
+        );
+        return;
+      }
       try {
         const res = await fetch(apiUrl('/api/progress/grammar'), {
           method: 'POST',
@@ -154,16 +187,29 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           setProgress(data);
+          return;
         }
+        commitLocalProgress((prev) =>
+          applyGrammarMastery(prev, grammarId, score, total, mastered, skipped)
+        );
       } catch {
-        // Ignore transient write errors
+        setBackendMode('local');
+        commitLocalProgress((prev) =>
+          applyGrammarMastery(prev, grammarId, score, total, mastered, skipped)
+        );
       }
     },
-    []
+    [backendMode, commitLocalProgress]
   );
 
   const handleRecordMistake = useCallback(
     async (questionId: string, topic: string, wrongAnswer: string, resolved: boolean) => {
+      if (backendMode === 'local') {
+        commitLocalProgress((prev) =>
+          applyMistakeUpdate(prev, questionId, topic, wrongAnswer, resolved)
+        );
+        return;
+      }
       try {
         const res = await fetch(apiUrl('/api/mistakes'), {
           method: 'POST',
@@ -173,29 +219,46 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           setProgress(data);
+          return;
         }
+        commitLocalProgress((prev) =>
+          applyMistakeUpdate(prev, questionId, topic, wrongAnswer, resolved)
+        );
       } catch {
-        // Ignore transient write errors
+        setBackendMode('local');
+        commitLocalProgress((prev) =>
+          applyMistakeUpdate(prev, questionId, topic, wrongAnswer, resolved)
+        );
       }
     },
-    []
+    [backendMode, commitLocalProgress]
   );
 
-  const handleResolveMistake = useCallback(async (questionId: string) => {
-    try {
-      const res = await fetch(apiUrl('/api/mistakes'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ questionId, resolved: true }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setProgress(data);
+  const handleResolveMistake = useCallback(
+    async (questionId: string) => {
+      if (backendMode === 'local') {
+        commitLocalProgress((prev) => applyMistakeUpdate(prev, questionId, '', '', true));
+        return;
       }
-    } catch {
-      // Ignore transient write errors
-    }
-  }, []);
+      try {
+        const res = await fetch(apiUrl('/api/mistakes'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ questionId, resolved: true }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setProgress(data);
+          return;
+        }
+        commitLocalProgress((prev) => applyMistakeUpdate(prev, questionId, '', '', true));
+      } catch {
+        setBackendMode('local');
+        commitLocalProgress((prev) => applyMistakeUpdate(prev, questionId, '', '', true));
+      }
+    },
+    [backendMode, commitLocalProgress]
+  );
 
   const handleSaveAttempt = useCallback(
     async (payload: {
@@ -207,6 +270,10 @@ export default function App() {
       wrongItems: { questionId: string; topic: string; userAnswer: string }[];
       correctIds: string[];
     }) => {
+      if (backendMode === 'local') {
+        commitLocalProgress((prev) => applyQuizAttempt(prev, payload));
+        return;
+      }
       try {
         const res = await fetch(apiUrl('/api/quiz-attempts'), {
           method: 'POST',
@@ -216,12 +283,15 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           setProgress(data);
+          return;
         }
+        commitLocalProgress((prev) => applyQuizAttempt(prev, payload));
       } catch {
-        // Ignore transient write errors
+        setBackendMode('local');
+        commitLocalProgress((prev) => applyQuizAttempt(prev, payload));
       }
     },
-    []
+    [backendMode, commitLocalProgress]
   );
 
   const openTutorWithContext = useCallback(
@@ -487,7 +557,7 @@ export default function App() {
                   المدرس الخصوصي الذكي
                 </h1>
                 <p className="text-sm text-slate-600 dark:text-neutral-400">
-                  اسأل عن أي قاعدة أو درس أو سؤال في الوحدة الأولى. يعتمد المساعد حصراً على المحتوى التعليمي المرسل ويوضح أي معلومة إضافية من خارج المنهج.
+                  اسأل عن أي قاعدة أو درس أو تصريف فعل أو سؤال من أسئلة الشهادة في الوحدة الأولى وسأشرح لك مباشرة خطوة بخطوة.
                 </p>
               </div>
               <TutorPanel

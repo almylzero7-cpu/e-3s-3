@@ -19,7 +19,12 @@ export function isAnyAiConfigured(): boolean {
   );
 }
 
-const GROQ_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+const GROQ_MODELS = [
+  'openai/gpt-oss-120b',
+  'openai/gpt-oss-20b',
+  'qwen/qwen3-32b',
+  'llama-3.3-70b-versatile',
+];
 const OPENROUTER_MODELS = [
   'meta-llama/llama-3.3-70b-instruct:free',
   'deepseek/deepseek-chat-v3-0324:free',
@@ -101,7 +106,8 @@ async function callOpenAICompatible(params: {
   const data = (await res.json()) as {
     choices?: { message?: { content?: string } }[];
   };
-  const text = data.choices?.[0]?.message?.content?.trim();
+  const rawText = data.choices?.[0]?.message?.content?.trim() ?? '';
+  const text = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   if (!text) {
     throw new Error('EMPTY_MODEL_RESPONSE');
   }

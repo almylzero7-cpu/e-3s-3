@@ -1,6 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Send, Trash2, Lightbulb, Sparkles, BookOpen, AlertCircle, Loader2, X } from 'lucide-react';
-import { apiUrl } from '../utils/api';
+import { apiUrl, isStaticOnlyHost } from '../utils/api';
+import {
+  TutorMode,
+  answerFromCurriculum,
+  clearLocalTutorHistory,
+  loadLocalTutorHistory,
+  saveLocalTutorHistory,
+} from '../utils/localTutor';
 
 interface ChatMessage {
   id?: number;
@@ -31,22 +38,45 @@ export function TutorPanel({
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(true);
+  const [tutorMode, setTutorMode] = useState<'checking' | 'remote' | 'stateless-remote' | 'local'>('checking');
   const [error, setError] = useState<string | null>(null);
-  const [errorKind, setErrorKind] = useState<'offline' | 'error' | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let active = true;
+    setError(null);
+    if (isStaticOnlyHost()) {
+      setTutorMode('local');
+      setMessages(loadLocalTutorHistory(contextKey));
+      setHistoryLoading(false);
+      return;
+    }
     setHistoryLoading(true);
     fetch(apiUrl(`/api/tutor/history?contextKey=${encodeURIComponent(contextKey)}`))
-      .then((res) => res.json())
+      .then(async (res) => {
+        const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
+        if (!res.ok || !isJson) {
+          throw new Error('static-host');
+        }
+        return res.json();
+      })
       .then((data) => {
-        if (active && Array.isArray(data.messages)) {
-          setMessages(data.messages);
+        if (!active) return;
+        if (data?.stateless) {
+          setTutorMode('stateless-remote');
+          setMessages(loadLocalTutorHistory(contextKey));
+        } else {
+          setTutorMode('remote');
+          if (Array.isArray(data.messages)) {
+            setMessages(data.messages);
+          }
         }
       })
       .catch(() => {
-        // Silent fallback to empty history list
+        if (!active) return;
+        // Static GitHub Pages or offline: seamlessly run the built-in curriculum assistant
+        setTutorMode('local');
+        setMessages(loadLocalTutorHistory(contextKey));
       })
       .finally(() => {
         if (active) setHistoryLoading(false);
@@ -67,18 +97,52 @@ export function TutorPanel({
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
-  const sendMessage = async (
-    textToSend?: string,
-    mode?: 'explain' | 'hint' | 'simpler' | 'practice' | 'analyze'
-  ) => {
+  const replyLocally = (content: string, mode?: TutorMode) => {
+    const reply = answerFromCurriculum({
+      message: content,
+      contextKey,
+      contextLabelAr,
+      lessonContext,
+      mode,
+    });
+    const now = Date.now();
+    setMessages((prev) => {
+      const next: ChatMessage[] = [
+        ...prev,
+        { id: now, role: 'user', content },
+        { id: now + 1, role: 'assistant', content: reply },
+      ];
+      saveLocalTutorHistory(
+        contextKey,
+        next.map((m, idx) => ({
+          id: m.id ?? idx,
+          role: m.role === 'user' ? 'user' : 'assistant',
+          content: m.content,
+        }))
+      );
+      return next;
+    });
+  };
+
+  const sendMessage = async (textToSend?: string, mode?: TutorMode) => {
     const content = (textToSend ?? input).trim();
     if (!content || loading) return;
 
     setError(null);
-    setErrorKind(null);
-    setLoading(true);
     if (!textToSend) setInput('');
 
+    // Built-in curriculum assistant mode (100% native on GitHub Pages)
+    if (tutorMode === 'local') {
+      replyLocally(content, mode);
+      return;
+    }
+
+    const recentHistory = messages.slice(-8).map((m) => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.content,
+    }));
+
+    setLoading(true);
     // Optimistic message preview
     const tempUserMsg: ChatMessage = { role: 'user', content };
     setMessages((prev) => [...prev, tempUserMsg]);
@@ -92,51 +156,79 @@ export function TutorPanel({
           contextKey,
           lessonContext,
           mode,
+          history: recentHistory,
         }),
       });
       const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
       const data = isJson ? await res.json() : null;
       if (!res.ok) {
-        if (res.status === 404 || !isJson) {
-          setErrorKind('offline');
-          setError('المدرس الذكي بانتظار ربط الخادم الخلفي لتشغيل المحادثات.');
-        } else {
-          setErrorKind('error');
-          setError(data?.error || 'حدث خطأ أثناء الاتصال بالمدرس الذكي.');
+        if (res.status === 404 || !isJson || !data) {
+          // Remove optimistic preview and seamlessly answer from curriculum
+          setTutorMode('local');
+          setMessages((prev) => prev.slice(0, -1));
+          replyLocally(content, mode);
+          return;
         }
-        // Remove optimistic user message if request failed
+        setError(data?.error || 'حدث خطأ أثناء الاتصال بالمدرس الذكي.');
         setMessages((prev) => prev.slice(0, -1));
         return;
       }
       if (!data) {
-        setErrorKind('offline');
-        setError('المدرس الذكي بانتظار ربط الخادم الخلفي لتشغيل المحادثات.');
+        setTutorMode('local');
         setMessages((prev) => prev.slice(0, -1));
+        replyLocally(content, mode);
         return;
       }
-      if (Array.isArray(data.messages)) {
+      if (data.stateless && typeof data.reply === 'string') {
+        const now = Date.now();
+        setTutorMode('stateless-remote');
+        setMessages((prev) => {
+          const withoutTemp = prev.slice(0, -1);
+          const next: ChatMessage[] = [
+            ...withoutTemp,
+            { id: now, role: 'user', content },
+            { id: now + 1, role: 'assistant', content: data.reply },
+          ];
+          saveLocalTutorHistory(
+            contextKey,
+            next.map((m, idx) => ({
+              id: m.id ?? idx,
+              role: m.role === 'user' ? 'user' : 'assistant',
+              content: m.content,
+            }))
+          );
+          return next;
+        });
+      } else if (Array.isArray(data.messages)) {
         setMessages(data.messages);
       } else if (typeof data.reply === 'string') {
         setMessages((prev) => [...prev, { role: 'assistant', content: data.reply }]);
       }
     } catch {
-      setErrorKind('error');
-      setError('تعذر الاتصال بالخادم حالياً. تأكد من اتصالك وحاول مجدداً.');
+      // Network/CORS unavailable — fall back cleanly to built-in curriculum assistant
+      setTutorMode('local');
       setMessages((prev) => prev.slice(0, -1));
+      replyLocally(content, mode);
     } finally {
       setLoading(false);
     }
   };
 
   const handleClear = async () => {
+    setError(null);
+    if (tutorMode === 'local' || tutorMode === 'stateless-remote') {
+      clearLocalTutorHistory(contextKey);
+      setMessages([]);
+      return;
+    }
     try {
       await fetch(apiUrl(`/api/tutor/history?contextKey=${encodeURIComponent(contextKey)}`), {
         method: 'DELETE',
       });
       setMessages([]);
-      setError(null);
     } catch {
-      setError('تعذر مسح المحادثة.');
+      clearLocalTutorHistory(contextKey);
+      setMessages([]);
     }
   };
 
@@ -161,6 +253,13 @@ export function TutorPanel({
     },
   ];
 
+  const subtitle =
+    tutorMode === 'local'
+      ? 'مساعد المنهج الفوري · يعمل بدون خادم'
+      : tutorMode === 'stateless-remote'
+      ? 'الذكاء الاصطناعي المباشر · Groq (GPT-OSS / Qwen)'
+      : 'المنهج الليبي · الذكاء الاصطناعي المباشر';
+
   return (
     <div
       className={`flex flex-col rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#212121] overflow-hidden ${
@@ -174,7 +273,7 @@ export function TutorPanel({
             المدرس الذكي — {contextLabelAr}
           </h2>
           <p className="text-xs text-slate-500 dark:text-neutral-400 truncate">
-            المنهج الليبي · تبديل تلقائي بين النماذج عند الضغط
+            {subtitle}
           </p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -212,11 +311,30 @@ export function TutorPanel({
         ) : messages.length === 0 ? (
           <div className="py-8 text-center space-y-3">
             <p className="text-sm font-medium text-slate-800 dark:text-neutral-200">
-              مرحباً بك! أنا مدرسك الخصوصي للغة الإنجليزية.
+              مرحباً بك! أنا مساعدك الذكي لمنهج اللغة الإنجليزية.
             </p>
             <p className="text-xs text-slate-500 dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
-              اسألني عن أي قاعدة، أو فقرة، أو حل تمرين في المنهج الليبي المرسل وسأشرح لك خطوة بخطوة. إذا سألت عن معلومة من خارج المنهج سأوضح لك ذلك بصراحة.
+              اسألني عن أي قاعدة، أو تصريف فعل، أو درس (1 إلى 7)، أو رقم سؤال في أسئلة الشهادة وسأعطيك الشرح والإجابة فوراً من المنهج الليبي.
             </p>
+            {tutorMode === 'local' && (
+              <div className="flex flex-wrap justify-center gap-2 pt-2">
+                {[
+                  'اشرح الفرق بين pain و sore و hurt',
+                  'ما تصريف الفعل break؟',
+                  'اشرح قاعدة used to',
+                  'سؤال 6 من أسئلة الشهادة',
+                ].map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    onClick={() => sendMessage(sample)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-neutral-700/80 bg-slate-50 dark:bg-[#2A2A2A] text-xs text-slate-700 dark:text-neutral-200 hover:border-teal-600 dark:hover:border-neutral-500 transition-colors cursor-pointer"
+                  >
+                    {sample}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           messages.map((m, idx) => (
@@ -225,6 +343,7 @@ export function TutorPanel({
               className={`flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}`}
             >
               <div
+                dir="auto"
                 className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                   m.role === 'user'
                     ? 'bg-teal-700 text-white dark:bg-[#2F2F2F] dark:text-[#ECECEC]'
@@ -246,25 +365,7 @@ export function TutorPanel({
           </div>
         )}
 
-        {error && errorKind === 'offline' && (
-          <div
-            role="status"
-            className="rounded-xl border border-slate-200 dark:border-neutral-700/80 bg-slate-50 dark:bg-[#2A2A2A]/70 p-4 text-xs leading-relaxed space-y-1.5"
-          >
-            <p className="font-semibold text-slate-900 dark:text-neutral-100">
-              {error}
-            </p>
-            <p className="text-slate-600 dark:text-neutral-300">
-              جميع الدروس والقواعد والنصوص وأسئلة الشهادة (67 سؤالاً) متاحة وتعمل الآن بشكل كامل.
-            </p>
-            <p className="text-slate-500 dark:text-neutral-400">
-              لصاحب الموقع: انشر الخادم عبر ملف render.yaml ثم أضف رابطه في متغير{' '}
-              <span className="ltr font-mono-code">VITE_API_BASE_URL</span> داخل إعدادات GitHub Actions.
-            </p>
-          </div>
-        )}
-
-        {error && errorKind !== 'offline' && (
+        {error && (
           <div
             role="alert"
             className="flex items-start gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-800 dark:text-rose-200"

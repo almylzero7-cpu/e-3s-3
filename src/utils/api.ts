@@ -9,6 +9,13 @@ export function buildApiUrl(base: string, path: string): string {
   return `${cleanBase}${cleanPath}`;
 }
 
+export function isStaticOnlyHost(): boolean {
+  const envBase = (import.meta.env?.VITE_API_BASE_URL ?? '').trim();
+  if (envBase) return false;
+  if (typeof window === 'undefined') return false;
+  return window.location.hostname.toLowerCase().endsWith('.github.io');
+}
+
 export function apiUrl(path: string): string {
   const envBase = import.meta.env?.VITE_API_BASE_URL ?? '';
   return buildApiUrl(envBase, path);

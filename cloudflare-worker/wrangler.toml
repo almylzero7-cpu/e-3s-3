@@ -1,0 +1,12 @@
+name = "sanah-thalitha-ai"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://almylzero7-cpu.github.io"
+# Optional override order (comma-separated Groq model IDs):
+# GROQ_MODELS = "openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3-32b"
+
+# Add your secret key via Cloudflare Dashboard (Settings -> Variables and Secrets)
+# or with CLI:
+#   npx wrangler secret put GROQ_API_KEY
