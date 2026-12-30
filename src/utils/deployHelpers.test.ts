@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { buildApiUrl, isStaticOnlyHost, isWorkerBaseUrl } from './api';
 import { buildAssetUrl } from './assetUrl';
 import {
+  classifyUpstreamFailures,
   extractGeminiText,
   isOriginAllowed,
   parseAllowedOrigins,
+  readSecret,
   stripThinkTags,
 } from '../../cloudflare-worker/worker.js';
 
@@ -81,4 +83,26 @@ test('cloudflare worker CORS and response parser helpers work cleanly', () => {
   assert.equal(extractGeminiText({ output_text: 'Hello' }), 'Hello');
   assert.equal(extractGeminiText({ outputs: [{ type: 'text', text: 'Hi' }] }), 'Hi');
   assert.equal(extractGeminiText({}), '');
+
+  // Secret normalization (strips invisible bidi marks, spaces, and quotes)
+  assert.equal(readSecret({ GROQ_API_KEY: '  "\u200Fgsk_test123\u200E"  ' }, 'GROQ_API_KEY'), 'gsk_test123');
+  assert.equal(readSecret({ GROQ_API_KEY: '   ' }, 'GROQ_API_KEY'), '');
+  assert.equal(readSecret(undefined, 'GROQ_API_KEY'), '');
+
+  // Upstream error classification
+  assert.equal(
+    classifyUpstreamFailures([{ provider: 'groq/openai/gpt-oss-120b', status: 401, reason: 'HTTP_401' }]),
+    'INVALID_API_KEY'
+  );
+  assert.equal(
+    classifyUpstreamFailures([
+      { provider: 'groq/openai/gpt-oss-120b', status: 429, reason: 'HTTP_429' },
+      { provider: 'groq/openai/gpt-oss-20b', status: 429, reason: 'HTTP_429' },
+    ]),
+    'RESOURCE_EXHAUSTED'
+  );
+  assert.equal(
+    classifyUpstreamFailures([{ provider: 'groq/openai/gpt-oss-120b', status: undefined, reason: 'TIMEOUT' }]),
+    'UPSTREAM_TIMEOUT'
+  );
 });

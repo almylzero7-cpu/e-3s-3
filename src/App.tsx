@@ -475,7 +475,14 @@ export default function App() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0">
+      <main className={`flex-1 min-w-0 ${section === 'tutor' ? 'h-[calc(100dvh-3.5rem)] lg:h-dvh flex flex-col' : ''}`}>
+        {section === 'tutor' ? (
+          <TutorPanel
+            contextKey="general"
+            contextLabelAr="الوحدة الأولى كاملة"
+            lessonContext="الوحدة الأولى للصف الثالث الثانوي في ليبيا (الدروس 1، 4، 5، 6، 7 وجميع القواعد وجداول الأفعال)."
+          />
+        ) : (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {apiError && (
             <div
@@ -549,24 +556,6 @@ export default function App() {
 
           {section === 'verbs' && <VerbsView />}
 
-          {section === 'tutor' && (
-            <div className="space-y-4 view-enter">
-              <div className="space-y-1">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-neutral-50">
-                  المدرس الخصوصي الذكي
-                </h1>
-                <p className="text-sm text-slate-600 dark:text-neutral-400">
-                  اسأل عن أي قاعدة أو درس أو تصريف فعل أو سؤال من أسئلة الشهادة في الوحدة الأولى وسأشرح لك مباشرة خطوة بخطوة.
-                </p>
-              </div>
-              <TutorPanel
-                contextKey="general"
-                contextLabelAr="الوحدة الأولى كاملة"
-                lessonContext="الوحدة الأولى للصف الثالث الثانوي في ليبيا (الدروس 1، 4، 5، 6، 7 وجميع القواعد وجداول الأفعال)."
-              />
-            </div>
-          )}
-
           {section === 'sources' && (
             <SourcesView onOpenSource={setSourceModalImage} />
           )}
@@ -578,6 +567,7 @@ export default function App() {
             </span>
           </footer>
         </div>
+        )}
       </main>
 
       {/* Contextual AI Tutor Slide-over Drawer */}
