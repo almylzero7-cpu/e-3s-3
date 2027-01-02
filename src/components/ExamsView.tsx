@@ -18,6 +18,7 @@ import {
 import { SOURCE_IMAGES } from '../data/sources';
 import { ProgressSnapshot, SourceImage } from '../data/types';
 import { QuestionCard } from './QuestionCard';
+import { SpeechRateToggle } from './SpeakButton';
 import { evaluateQuiz, QuizEvaluation } from '../utils/quizLogic';
 
 interface ExamsViewProps {
@@ -300,9 +301,12 @@ export function ExamsView({
           return (
             <div key={q.id} className="space-y-3">
               {isFirstTf && (
-                <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100 pt-1">
-                  أولاً: أسئلة الصواب والخطأ (1–37)
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100">
+                    أولاً: أسئلة الصواب والخطأ (1–37)
+                  </h2>
+                  <SpeechRateToggle />
+                </div>
               )}
               {isFirstMcq && (
                 <h2 className="text-lg font-bold text-slate-900 dark:text-neutral-100 pt-4">

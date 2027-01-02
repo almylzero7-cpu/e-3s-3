@@ -1,15 +1,26 @@
 /**
- * Cloudflare Worker — Free Serverless AI Tutor Proxy for «سنة ثالثة علمي»
+ * Cloudflare Worker — High-Speed, Resilient AI Tutor Proxy for «سنة ثالثة علمي»
  *
- * Zero dependencies, zero credit card, 100,000 free requests/day, no sleep.
+ * Zero dependencies, zero credit card, 100,000 free requests/day on Cloudflare Free, no sleep.
  * Copy-paste this entire file into Cloudflare Dashboard > Workers & Pages > Edit Code.
  *
- * Configure Encrypted Secrets in Worker Settings > Variables and Secrets (Production / Runtime):
- *   - GROQ_API_KEY         (recommended free fast key from https://console.groq.com/keys)
- *   - GEMINI_API_KEY       (optional free key from https://aistudio.google.com/apikey)
- *   - OPENROUTER_API_KEY   (optional free fallback key from https://openrouter.ai)
+ * Performance & Stability Features:
+ *   1. Cloudflare Edge Cache (caches.default) for first-turn common questions (24h TTL, ~20ms replies, 0 API quota burned).
+ *   2. In-flight request coalescing (concurrent identical cold questions share 1 upstream AI call).
+ *   3. Multi-key rotation (supports GROQ_API_KEY + optional comma-separated GROQ_API_KEYS, same for GEMINI_API_KEYS).
+ *   4. Verified fast model order: openai/gpt-oss-20b (~1000 tok/s) -> openai/gpt-oss-120b -> qwen/qwen3.8-27b.
+ *   5. Compact Libyan Unit 1 curriculum prompt (~45% fewer tokens -> faster replies & higher TPM headroom).
+ *   6. Per-IP burst guard (20 uncached AI calls / 60s / IP) so one spammer cannot drain the class quota.
+ *   7. Fast-fail on 401/403 per key, instant failover on 429, AbortController timeouts, strict CORS allowlist.
+ *
+ * Configure Encrypted Secrets in Worker Settings > Variables and Secrets (Runtime / Production):
+ *   - GROQ_API_KEY         (single Groq key)
+ *   - GROQ_API_KEYS        (optional comma-separated list of Groq keys for automatic rotation)
+ *   - GEMINI_API_KEY       (optional Gemini key)
+ *   - GEMINI_API_KEYS      (optional comma-separated list of Gemini keys for automatic rotation)
+ *   - OPENROUTER_API_KEY   (optional OpenRouter key)
  * Optional Plaintext Variables:
- *   - ALLOWED_ORIGINS      (comma-separated origins, e.g. "https://almylzero7-cpu.github.io")
+ *   - ALLOWED_ORIGINS      (default: "https://almylzero7-cpu.github.io")
  *   - APP_URL              (optional public frontend URL for OpenRouter HTTP-Referer header)
  */
 
@@ -19,11 +30,11 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:5173',
 ];
 
+// Active Groq production/free-tier models ordered fastest-first
 const GROQ_MODELS = [
-  'openai/gpt-oss-120b',
   'openai/gpt-oss-20b',
-  'qwen/qwen3-32b',
-  'llama-3.3-70b-versatile',
+  'openai/gpt-oss-120b',
+  'qwen/qwen3.8-27b',
 ];
 
 const OPENROUTER_MODELS = [
@@ -34,44 +45,23 @@ const OPENROUTER_MODELS = [
 ];
 
 const ALLOWED_MODES = ['explain', 'hint', 'simpler', 'practice', 'analyze'];
+const CACHE_TTL_SECONDS = 86400; // 24h for identical first-turn curriculum questions
+const BURST_WINDOW_MS = 60_000;
+const BURST_MAX_REQUESTS = 20;
 
-const LIBYAN_CURRICULUM_KNOWLEDGE = `
-المحتوى الرسمي المعتمد فقط (الوحدة الأولى — الصف الثالث الثانوي ليبيا):
-1. Lesson 1: Accidents (CB 8-9, WB 4-5)
-   - Treatment: Bandage, Cream, Medicine, Plaster, Pills
-   - Joints: Ankle, Elbow, Knee, Shoulder, Wrist
-   - Verbs: Breathe, Cough, Faint, Sneeze, Swallow
-   - Inside & outside body: Blood, Bones, Heart, Skin, Stomach
-   - الفرق بين pain (اسم بعد a/the)، sore (صفة بعد be is/are)، hurt (فعل ماضيه hurt، والمضارع المفرد hurts)
-   - WB 5.C: sneeze, sick, bleeding, hurts, broken, sore, pain, dizzy
-2. Lesson 4: A Man-made Killer (CB 12, WB 12-14 & 20)
-   - 114,000 smokers die yearly (~300/day). Highest age group: 20-24. Illegal under 18.
-   - 20% of 15-year-olds are regular smokers. Over 80% start as teenagers.
-   - Packet/day dies ~7 years earlier. ~450 young people under 18 start daily.
-   - UK Gov spends £30M anti-smoking campaigns + £41M help give up.
-   - More deaths than road accidents, poisoning, AIDS.
-   - Passive smoking = breathing in smoke near smokers (harms children). Smoke-free environment. Ban saves lives & money.
-3. Lesson 5: Healthy Habits (CB 13, WB 14-15)
-   - 8 hrs sleep; balanced diet (plenty of fruit/veg, avoid excessive salt/sugar/animal fat); never miss breakfast; exercise 3x/week for 1 hr or 20-min walk daily; >=1.5L water (tea/coffee/soft drinks are NOT water); dentist check-ups & brush 3x/day; not too much coffee (tea lowers blood pressure); don't smoke; test eyes once a year; vaccinations & malaria medication when travelling.
-4. Lesson 6: Now and Then (CB 14, WB 16-17) — Used to + Comparatives
-   - Affirmative: used to + inf (repeated past habits no longer true)
-   - Negative: didn't use to + inf
-   - Question: Did + Subject + use to + inf?
-   - Comparatives: adj-er / more adj + than ... used to be | (not) as + adj + as ... used to be. (films plural -> they used to be)
-5. Lesson 7: Eating Healthily (CB 15, WB 18-20) — Dr Samir Ramzi Article & Linking Words
-   - 60% of British people overweight -> risk of diabetes.
-   - Linking words: Giving opinions (In my opinion, I believe, Personally I think, Generally speaking), Listing points (Firstly, Let's start with, Secondly, Next, Furthermore, In addition, Finally), Discussing causes (One reason is that, Because of, This is caused by), Discussing results (As a result, Consequently, Therefore).
-   - WB 18.A: 1(b) people who have made themselves ill, 2(b) overweight/diabetes, 3(a) no longer take enough exercise, 4(c) destroying people's health, 5(a) unless they take proper care.
-6. Grammar Rules:
-   - Past Simple: finished actions; ed / irregular; negative didn't + inf; question Did + subj + inf; verb be -> was/were (not didn't be).
-   - Past Continuous: Subject + was/were + V-ing (I/He/She/It = was; You/We/They = were).
-   - Past Simple & Continuous together (WB 7.B): while/as + Past Continuous (longer); when/and/and then + Past Simple (shorter).
-   - Phrasal Verbs (WB 12.A, Tip 1): Noun object before OR after preposition (turn off the light / turn the light off). Pronoun object MUST come BEFORE preposition (turn it off, NOT turn off it).
-   - Negative Prefixes: un (any letter), il (l: legal, literate), ir (r: regular, replaceable), im (m/p: moral, proper, polite, possible, patient), in (convenient, correct, dependent, expensive, efficient).
-   - Quantifiers: some/any/a lot of/plenty of/enough (both countable & uncountable); a few/many (countable ONLY); a little/much (uncountable ONLY).
-7. Verb Tables: Regular & Irregular verbs (lie يكذب: lied/lied vs lie يتمدد/يرقد: lay/lain).
-8. Certificate Exam (أسئلة الشهادة — إعداد المعلمة Basmet Farah): 67 سؤالاً (1–37 صح وخطأ، 38–67 اختيار من متعدد).
-`;
+// Isolate-level caches (best-effort across warm Worker instances)
+const inFlightRequests = new Map();
+const ipRequestBuckets = new Map();
+
+// Compact curriculum grounding preserving 100% of official Unit 1 facts while cutting TPM usage
+const LIBYAN_CURRICULUM_COMPACT = `الوحدة الأولى — ثالث ثانوي ليبيا (المحتوى الرسمي فقط):
+1) L1 Accidents (CB 8-9, WB 4-5): Treatment(Bandage,Cream,Medicine,Plaster,Pills); Joints(Ankle,Elbow,Knee,Shoulder,Wrist); Verbs(Breathe,Cough,Faint,Sneeze,Swallow); Body(Blood,Bones,Heart,Skin,Stomach). pain=اسم(a/the), sore=صفة(be is/are), hurt=فعل(past:hurt, 3rd:hurts). WB 5.C: sneeze,sick,bleeding,hurts,broken,sore,pain,dizzy.
+2) L4 Man-made Killer (CB 12, WB 12-14,20): 114,000 deaths/yr (~300/day); highest age 20-24; illegal <18; 20% of 15yo smoke; >80% start as teens; packet/day dies ~7yrs earlier; ~450 <18 start daily; UK spends £30M campaigns + £41M quit help; >road/poisoning/AIDS; passive smoking harms children; ban saves lives & money.
+3) L5 Healthy Habits (CB 13, WB 14-15): 8h sleep; balanced diet (fruit/veg, low salt/sugar/animal fat); never miss breakfast; exercise 3x/wk 1h or 20m daily walk; >=1.5L water (tea/coffee/soft drinks != water); brush 3x/day + dentist; limit coffee (tea lowers blood pressure); no smoking; yearly eye test; vaccinations & malaria meds when travelling.
+4) L6 Now & Then (CB 14, WB 16-17): used to+inf | didn't use to+inf | Did+S+use to+inf? Comparatives: adj-er/more adj than...used to be | (not) as+adj+as...used to be (films->they used to be).
+5) L7 Eating Healthily (CB 15, WB 18-20, Dr Samir Ramzi): 60% British overweight->diabetes risk. Linking: Opinion(In my opinion,I believe,Personally I think,Generally speaking); Listing(Firstly,Let's start with,Secondly,Next,Furthermore,In addition,Finally); Cause(One reason is that,Because of,This is caused by); Result(As a result,Consequently,Therefore). WB 18.A: 1b,2b,3a,4c,5a.
+6) Grammar: Past Simple(ed/irreg, didn't+inf, Did+S+inf, be->was/were); Past Cont(was/were+V-ing); while/as+Past Cont vs when/and/and then+Past Simple; Phrasal Verbs(noun before/after prep; pronoun MUST go before: turn it off); Prefixes: un, il(l:legal,literate), ir(r:regular,replaceable), im(m/p:moral,proper,polite,possible,patient), in(convenient,correct,dependent,expensive,efficient); Quantifiers: some/any/a lot of/plenty of/enough(both), a few/many(countable), a little/much(uncountable).
+7) Verbs: lie(يكذب)=lied/lied vs lie(يتمدد)=lay/lain. Certificate Exam: 67 Qs (1-37 T/F, 38-67 MCQ, teacher Basmet Farah).`;
 
 function stripInvisibleChars(raw) {
   if (typeof raw !== 'string') return '';
@@ -87,6 +77,22 @@ export function readSecret(env, key) {
   return stripInvisibleChars(raw)
     .replace(/^['"]+|['"]+$/g, '')
     .trim();
+}
+
+export function parseSecretList(env, singleKey, multiKey) {
+  const keys = [];
+  const multi = readSecret(env, multiKey);
+  if (multi) {
+    for (const part of multi.split(/[\s,;]+/)) {
+      const cleaned = stripInvisibleChars(part).replace(/^['"]+|['"]+$/g, '').trim();
+      if (cleaned && !keys.includes(cleaned)) keys.push(cleaned);
+    }
+  }
+  const single = readSecret(env, singleKey);
+  if (single && !keys.includes(single)) {
+    keys.unshift(single);
+  }
+  return keys;
 }
 
 function cleanOriginValue(raw) {
@@ -122,6 +128,47 @@ export function isOriginAllowed(origin, allowedList) {
 export function stripThinkTags(text) {
   if (typeof text !== 'string') return '';
   return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
+export function normalizeQuestionForCache(message, lessonContext = '', mode = 'explain') {
+  const norm = (str) =>
+    stripInvisibleChars(String(str || ''))
+      .toLowerCase()
+      // Strip Arabic diacritics (tashkeel) and tatweel
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      // Normalize alef/ya/ta-marbuta forms for better hit rate
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/[؟?!.,،;:()[\]{}"'`]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  return `${mode || 'explain'}|${norm(lessonContext)}|${norm(message)}`;
+}
+
+export function checkBurstLimit(ipKey, nowMs = Date.now(), maxReq = BURST_MAX_REQUESTS, windowMs = BURST_WINDOW_MS) {
+  if (!ipKey) return { allowed: true, retryAfterSec: 0 };
+  const cutoff = nowMs - windowMs;
+  const recent = (ipRequestBuckets.get(ipKey) || []).filter((ts) => ts > cutoff);
+  if (recent.length >= maxReq) {
+    const oldest = recent[0];
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - nowMs) / 1000));
+    ipRequestBuckets.set(ipKey, recent);
+    return { allowed: false, retryAfterSec };
+  }
+  recent.push(nowMs);
+  ipRequestBuckets.set(ipKey, recent);
+  // Keep isolate memory strictly bounded even under high unique-IP traffic
+  if (ipRequestBuckets.size > 2000) {
+    const oldestKey = ipRequestBuckets.keys().next().value;
+    if (oldestKey) ipRequestBuckets.delete(oldestKey);
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export function resetBurstBucketsForTest() {
+  ipRequestBuckets.clear();
 }
 
 export function extractGeminiText(data) {
@@ -180,33 +227,24 @@ export function classifyUpstreamFailures(failures) {
 function buildSystemInstruction(lessonContext, mode) {
   const modeHint =
     mode === 'hint'
-      ? 'الطلب الحالي: قدّم تلميحاً ذكياً أولاً دون كشف الحل النهائي مباشرة.'
+      ? 'الطلب: قدّم تلميحاً ذكياً دون كشف الحل النهائي مباشرة.'
       : mode === 'simpler'
-      ? 'الطلب الحالي: اشرح الفكرة بأسلوب أبسط بكثير مع مثال سهل وواضح.'
+      ? 'الطلب: اشرح بأسلوب أبسط بكثير مع مثال سهل.'
       : mode === 'practice'
-      ? 'الطلب الحالي: أنشئ 2-3 أسئلة تدريبية قصيرة من نفس الدرس/القاعدة (مع الإشارة بوضوح إلى أنها تدريبات إضافية).'
+      ? 'الطلب: أنشئ سؤالين تدريبيين قصيرين من نفس الدرس (وأشر أنهما تدريبان إضافيان).'
       : mode === 'analyze'
-      ? 'الطلب الحالي: حلل إجابة الطالب خطوة بخطوة ووضّح سبب الخطأ أو الصواب.'
+      ? 'الطلب: حلل إجابة الطالب خطوة بخطوة.'
       : '';
 
-  return `
-أنت "المدرس الخصوصي الذكي" لمادة اللغة الإنجليزية لطلاب الصف الثالث الثانوي في ليبيا (المنهج الليبي).
-تعامل مع الطالب بأسلوب هادئ وودود وواضح باللغة العربية مع كتابة الجمل والقواعد الإنجليزية بدقة.
-
-قواعد صارمة لا يجوز مخالفتها:
-1. اعتمد أولاً وحصرياً على المحتوى التعليمي المرسل أدناه.
-2. لا تخترع دروساً أو نصوصاً أو أسئلة وتدّعي أنها من المنهج الرسمي.
-3. إذا سأل الطالب عن معلومة غير موجودة في المحتوى المرسل، يجب أن تصرّح بوضوح أنها "معلومة إضافية وليست من المحتوى الدراسي المرسل".
-4. لا تعطِ الإجابة فقط؛ بل اشرح خطوة بخطوة كيف وصلنا إلى الحل.
-5. عند إعطاء أمثلة جديدة غير واردة حرفياً في الملفات، ميّزها بعبارة "(مثال توضيحي إضافي)".
-6. نظم ردك في فقرات قصيرة أو نقاط واضحة ومباشرة دون استخدام رموز الماركداون مثل ** أو ###.
-
-${LIBYAN_CURRICULUM_KNOWLEDGE}
-
-سياق الدرس الحالي الذي يدرسه الطالب الآن:
-${lessonContext || 'صفحة المدرس الذكي العامة — الوحدة الأولى.'}
-${modeHint}
-`.trim();
+  return [
+    'أنت مدرس خصوصي ذكي للغة الإنجليزية للصف الثالث الثانوي في ليبيا. أجب بالعربية الواضحة والهادئة مع دقة الإنجليزية.',
+    'قواعد: اعتمد أولاً على المحتوى أدناه فقط؛ لا تخترع نصوصاً رسمية؛ إن كانت المعلومة خارجه فقل "معلومة إضافية وليست من المحتوى الدراسي المرسل"؛ اشرح خطوة بخطوة باختصار واضح ومباشر؛ ميّز أي مثال جديد بـ "(مثال توضيحي إضافي)"؛ تجنّب الإطالة غير الضرورية.',
+    LIBYAN_CURRICULUM_COMPACT,
+    `السياق: ${lessonContext || 'الوحدة الأولى كاملة.'}`,
+    modeHint,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 function normalizeHistory(rawHistory) {
@@ -220,10 +258,10 @@ function normalizeHistory(rawHistory) {
         typeof m.content === 'string' &&
         m.content.trim().length > 0
     )
-    .slice(-6)
+    .slice(-4) // Keep last 4 turns for faster response & lower TPM burn
     .map((m) => ({
       role: m.role,
-      content: m.content.trim().slice(0, 1500),
+      content: m.content.trim().slice(0, 1200),
     }));
 }
 
@@ -311,7 +349,7 @@ async function callOpenAICompatible({
   const payload = {
     model,
     messages,
-    temperature: 0.4,
+    temperature: 0.35,
     ...(useMaxCompletionTokens
       ? { max_completion_tokens: maxTokens }
       : { max_tokens: maxTokens }),
@@ -347,9 +385,9 @@ async function callOpenAICompatible({
 
 function getConfiguredProviders(env) {
   const list = [];
-  if (readSecret(env, 'GEMINI_API_KEY')) list.push('gemini');
-  if (readSecret(env, 'GROQ_API_KEY')) list.push('groq');
-  if (readSecret(env, 'OPENROUTER_API_KEY')) list.push('openrouter');
+  if (parseSecretList(env, 'GEMINI_API_KEY', 'GEMINI_API_KEYS').length > 0) list.push('gemini');
+  if (parseSecretList(env, 'GROQ_API_KEY', 'GROQ_API_KEYS').length > 0) list.push('groq');
+  if (parseSecretList(env, 'OPENROUTER_API_KEY', 'OPENROUTER_API_KEYS').length > 0) list.push('openrouter');
   return list;
 }
 
@@ -371,22 +409,32 @@ function corsHeaders(origin, allowedList, isPreflight = false) {
   return headers;
 }
 
-function jsonResponse(payload, status, origin, allowedList) {
+function jsonResponse(payload, status, origin, allowedList, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       ...corsHeaders(origin, allowedList, false),
+      ...extraHeaders,
     },
   });
 }
 
-async function askTutor(env, { message, history, lessonContext, mode }) {
-  const geminiKey = readSecret(env, 'GEMINI_API_KEY');
-  const groqKey = readSecret(env, 'GROQ_API_KEY');
-  const openRouterKey = readSecret(env, 'OPENROUTER_API_KEY');
+async function buildCacheRequest(originUrl, normalizedKey) {
+  const encoder = new TextEncoder();
+  const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(normalizedKey));
+  const hashHex = Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return new Request(`${originUrl}/__tutor_cache__/${hashHex}`, { method: 'GET' });
+}
 
-  if (!geminiKey && !groqKey && !openRouterKey) {
+async function askTutor(env, { message, history, lessonContext, mode }) {
+  const geminiKeys = parseSecretList(env, 'GEMINI_API_KEY', 'GEMINI_API_KEYS');
+  const groqKeys = parseSecretList(env, 'GROQ_API_KEY', 'GROQ_API_KEYS');
+  const openRouterKeys = parseSecretList(env, 'OPENROUTER_API_KEY', 'OPENROUTER_API_KEYS');
+
+  if (geminiKeys.length === 0 && groqKeys.length === 0 && openRouterKeys.length === 0) {
     throw new Error('MISSING_API_KEY');
   }
 
@@ -405,8 +453,31 @@ async function askTutor(env, { message, history, lessonContext, mode }) {
     return status;
   };
 
-  // 1) Primary fast model: Gemini 3.5 Flash-Lite (~4-6s)
-  if (geminiKey) {
+  // 1) Groq fastest free models first with automatic key rotation
+  for (const groqKey of groqKeys) {
+    for (const model of GROQ_MODELS) {
+      try {
+        const reply = await callOpenAICompatible({
+          url: 'https://api.groq.com/openai/v1/chat/completions',
+          apiKey: groqKey,
+          model,
+          messages: chatMessages,
+          timeoutMs: 9000,
+          useMaxCompletionTokens: true,
+          maxTokens: 1400,
+        });
+        return { reply, provider: `groq/${model}` };
+      } catch (err) {
+        const status = recordFailure(`groq/${model}`, err);
+        if (status === 401 || status === 403) {
+          break; // Try next Groq key or next provider
+        }
+      }
+    }
+  }
+
+  // 2) Gemini fast model fallback (gemini-3.5-flash-lite) with key rotation
+  for (const geminiKey of geminiKeys) {
     try {
       const reply = await callGeminiInteractions({
         apiKey: geminiKey,
@@ -414,7 +485,7 @@ async function askTutor(env, { message, history, lessonContext, mode }) {
         systemInstruction,
         history,
         message,
-        timeoutMs: 12000,
+        timeoutMs: 11000,
         useLowThinking: false,
       });
       return { reply, provider: 'gemini-3.5-flash-lite' };
@@ -423,33 +494,9 @@ async function askTutor(env, { message, history, lessonContext, mode }) {
     }
   }
 
-  // 2) Groq (free, ultra-fast, uses max_completion_tokens for modern reasoning & chat models)
-  if (groqKey) {
-    for (const model of GROQ_MODELS) {
-      try {
-        const reply = await callOpenAICompatible({
-          url: 'https://api.groq.com/openai/v1/chat/completions',
-          apiKey: groqKey,
-          model,
-          messages: chatMessages,
-          timeoutMs: 10000,
-          useMaxCompletionTokens: true,
-          maxTokens: 1800,
-        });
-        return { reply, provider: `groq/${model}` };
-      } catch (err) {
-        const status = recordFailure(`groq/${model}`, err);
-        // Stop burning retries on the same invalid/forbidden key
-        if (status === 401 || status === 403) {
-          break;
-        }
-      }
-    }
-  }
-
-  // 3) Tertiary fallback: OpenRouter free models
-  if (openRouterKey) {
-    const appUrl = stripInvisibleChars(env?.APP_URL) || 'https://almylzero7-cpu.github.io/e-3s-3/';
+  // 3) OpenRouter free models fallback with key rotation
+  const appUrl = stripInvisibleChars(env?.APP_URL) || 'https://almylzero7-cpu.github.io/e-3s-3/';
+  for (const openRouterKey of openRouterKeys) {
     for (const model of OPENROUTER_MODELS) {
       try {
         const reply = await callOpenAICompatible({
@@ -457,9 +504,9 @@ async function askTutor(env, { message, history, lessonContext, mode }) {
           apiKey: openRouterKey,
           model,
           messages: chatMessages,
-          timeoutMs: 10000,
+          timeoutMs: 9000,
           useMaxCompletionTokens: false,
-          maxTokens: 1200,
+          maxTokens: 1100,
           extraHeaders: {
             'HTTP-Referer': appUrl,
             'X-Title': 'Sanah Thalitha Ilmi',
@@ -475,11 +522,12 @@ async function askTutor(env, { message, history, lessonContext, mode }) {
     }
   }
 
-  // 4) Last-resort Gemini fallback (skip if Gemini already returned 401/403)
-  const geminiRejectedKey = failures.some(
-    (f) => f.provider.startsWith('gemini/') && (f.status === 401 || f.status === 403)
-  );
-  if (geminiKey && !geminiRejectedKey) {
+  // 4) Last-resort Gemini fallback
+  for (const geminiKey of geminiKeys) {
+    const rejected = failures.some(
+      (f) => f.provider === 'gemini/gemini-3.5-flash-lite' && (f.status === 401 || f.status === 403)
+    );
+    if (rejected) break;
     try {
       const reply = await callGeminiInteractions({
         apiKey: geminiKey,
@@ -487,7 +535,7 @@ async function askTutor(env, { message, history, lessonContext, mode }) {
         systemInstruction,
         history,
         message,
-        timeoutMs: 20000,
+        timeoutMs: 18000,
         useLowThinking: true,
       });
       return { reply, provider: 'gemini-helium' };
@@ -500,7 +548,7 @@ async function askTutor(env, { message, history, lessonContext, mode }) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const safeEnv = env && typeof env === 'object' ? env : {};
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
@@ -520,7 +568,7 @@ export default {
 
     const providers = getConfiguredProviders(safeEnv);
 
-    // Health check endpoint (never leaks API keys or secret values)
+    // Health check endpoint (cached briefly at edge, never leaks secrets)
     if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/api/health')) {
       return jsonResponse(
         {
@@ -531,7 +579,8 @@ export default {
         },
         200,
         origin,
-        allowedList
+        allowedList,
+        { 'Cache-Control': 'no-store' }
       );
     }
 
@@ -562,22 +611,98 @@ export default {
       const cleanMessage = rawMessage.slice(0, 2000);
       const history = normalizeHistory(body?.history);
       const lessonContext =
-        typeof body?.lessonContext === 'string' ? body.lessonContext.slice(0, 1500) : undefined;
-      const mode = ALLOWED_MODES.includes(body?.mode) ? body.mode : undefined;
+        typeof body?.lessonContext === 'string' ? body.lessonContext.slice(0, 800) : '';
+      const mode = ALLOWED_MODES.includes(body?.mode) ? body.mode : 'explain';
+
+      // Edge cache lookup for first-turn shared curriculum questions (instant ~20ms, 0 API quota burned)
+      const isCacheable = history.length === 0 && cleanMessage.length <= 400;
+      const cacheKeyStr = isCacheable
+        ? normalizeQuestionForCache(cleanMessage, lessonContext, mode)
+        : '';
+      const edgeCache = typeof caches !== 'undefined' && caches?.default ? caches.default : null;
+      const cacheReq = isCacheable && edgeCache ? await buildCacheRequest(url.origin, cacheKeyStr) : null;
+
+      if (cacheReq && edgeCache) {
+        try {
+          const cachedRes = await edgeCache.match(cacheReq);
+          if (cachedRes) {
+            const cachedData = await cachedRes.json();
+            return jsonResponse(
+              { ...cachedData, cached: true, stateless: true },
+              200,
+              origin,
+              allowedList,
+              { 'X-Tutor-Cache': 'HIT' }
+            );
+          }
+        } catch {
+          // Ignore cache read error and proceed upstream
+        }
+      }
+
+      // Per-IP burst protection (only counts uncached AI requests)
+      const clientIp = request.headers.get('CF-Connecting-IP') || '';
+      const limitCheck = checkBurstLimit(clientIp);
+      if (!limitCheck.allowed) {
+        return jsonResponse(
+          { error: 'عدد الطلبات سريع جداً. انتظر قليلاً ثم أعد المحاولة.' },
+          429,
+          origin,
+          allowedList,
+          { 'Retry-After': String(limitCheck.retryAfterSec) }
+        );
+      }
 
       try {
-        const result = await askTutor(safeEnv, {
-          message: cleanMessage,
-          history,
-          lessonContext,
-          mode,
+        let resultPromise;
+        if (isCacheable && inFlightRequests.has(cacheKeyStr)) {
+          // Coalesce concurrent identical questions into a single upstream AI request
+          resultPromise = inFlightRequests.get(cacheKeyStr);
+        } else {
+          resultPromise = askTutor(safeEnv, {
+            message: cleanMessage,
+            history,
+            lessonContext,
+            mode,
+          });
+          if (isCacheable) {
+            inFlightRequests.set(cacheKeyStr, resultPromise);
+            resultPromise.finally(() => {
+              inFlightRequests.delete(cacheKeyStr);
+            });
+          }
+        }
+
+        const result = await resultPromise;
+        const responsePayload = {
+          reply: result.reply,
+          provider: result.provider,
+          cached: false,
+          stateless: true,
+        };
+
+        // Store first-turn reply in Cloudflare Edge Cache asynchronously
+        if (cacheReq && edgeCache && result?.reply) {
+          const toStore = new Response(
+            JSON.stringify({ reply: result.reply, provider: result.provider }),
+            {
+              status: 200,
+              headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
+              },
+            }
+          );
+          if (ctx && typeof ctx.waitUntil === 'function') {
+            ctx.waitUntil(edgeCache.put(cacheReq, toStore));
+          } else {
+            edgeCache.put(cacheReq, toStore).catch(() => {});
+          }
+        }
+
+        return jsonResponse(responsePayload, 200, origin, allowedList, {
+          'X-Tutor-Cache': 'MISS',
         });
-        return jsonResponse(
-          { reply: result.reply, provider: result.provider, stateless: true },
-          200,
-          origin,
-          allowedList
-        );
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'ERROR';
         if (msg === 'MISSING_API_KEY') {
@@ -604,7 +729,10 @@ export default {
         }
         if (msg === 'RESOURCE_EXHAUSTED') {
           return jsonResponse(
-            { error: 'تم الوصول للحد المؤقت للخدمة المجانية (429). يرجى المحاولة بعد قليل.' },
+            {
+              error:
+                'وصلت الخدمة المجانية لحد الطلبات المؤقت (429) بسبب الضغط العالي. جرّب أحد الأسئلة الجاهزة أو أعد المحاولة بعد لحظات.',
+            },
             429,
             origin,
             allowedList

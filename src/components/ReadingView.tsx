@@ -13,6 +13,7 @@ import { QUESTIONS } from '../data/questions';
 import { SOURCE_IMAGES } from '../data/sources';
 import { ReadingPassage, SourceImage } from '../data/types';
 import { QuestionCard } from './QuestionCard';
+import { SpeakButton, SpeechRateToggle } from './SpeakButton';
 import { isClozeBlankCorrect } from '../utils/quizLogic';
 
 interface ReadingViewProps {
@@ -97,6 +98,15 @@ export function ReadingView({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <SpeakButton
+              id={`reading-full-${activeReading.id}`}
+              text={`${activeReading.titleEn}. ${activeReading.paragraphs.map((p) => p.en).join('. ')}`}
+              label="استماع للنص كاملاً"
+              showLabel
+              size="md"
+              variant="outline"
+            />
+            <SpeechRateToggle />
             <button
               type="button"
               onClick={() => setShowTranslations((v) => !v)}
@@ -135,9 +145,18 @@ export function ReadingView({
               key={p.id}
               className="rounded-xl border border-slate-200/80 dark:border-neutral-800 bg-slate-50/40 dark:bg-neutral-900/30 p-4 sm:p-5 space-y-2.5"
             >
-              <p className="ltr text-left text-sm sm:text-base text-slate-900 dark:text-neutral-100 leading-relaxed whitespace-pre-line">
-                {p.en}
-              </p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="ltr flex-1 min-w-0 text-left text-sm sm:text-base text-slate-900 dark:text-neutral-100 leading-relaxed whitespace-pre-line">
+                  {p.en}
+                </p>
+                <SpeakButton
+                  id={`reading-p-${activeReading.id}-${p.id}`}
+                  text={p.en}
+                  label="استماع للفقرة باللهجة البريطانية"
+                  size="md"
+                  variant="subtle"
+                />
+              </div>
               {showTranslations && (
                 <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed pt-2 border-t border-slate-200/60 dark:border-neutral-800 whitespace-pre-line">
                   {p.ar}
@@ -277,11 +296,19 @@ export function ReadingView({
                     </div>
                     <div className="divide-y divide-slate-100 dark:divide-neutral-800">
                       {cat.items.map((item) => (
-                        <div key={item.en} className="px-4 py-2 text-xs space-y-0.5">
-                          <p className="ltr text-left font-medium text-slate-900 dark:text-neutral-100">
-                            {item.en}
-                          </p>
-                          <p className="text-slate-500 dark:text-neutral-400">{item.ar}</p>
+                        <div key={item.en} className="px-4 py-2 flex items-start justify-between gap-2 text-xs">
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <p className="ltr text-left font-medium text-slate-900 dark:text-neutral-100">
+                              {item.en}
+                            </p>
+                            <p className="text-slate-500 dark:text-neutral-400">{item.ar}</p>
+                          </div>
+                          <SpeakButton
+                            id={`linking-${cat.categoryEn}-${item.en}`}
+                            text={item.en}
+                            label={`نطق ${item.en}`}
+                            size="sm"
+                          />
                         </div>
                       ))}
                     </div>
@@ -298,9 +325,17 @@ export function ReadingView({
             <h3 className="text-sm font-bold text-slate-900 dark:text-neutral-100">الكلمات المهمة ومعانيها</h3>
             <div className="divide-y divide-slate-100 dark:divide-neutral-800 rounded-xl border border-slate-200 dark:border-neutral-800">
               {activeReading.keyVocab.map((v) => (
-                <div key={v.en} className="px-3.5 py-2 flex items-center justify-between text-sm">
-                  <span className="ltr font-medium text-slate-900 dark:text-neutral-100">{v.en}</span>
-                  <span className="text-slate-600 dark:text-neutral-300">{v.ar}</span>
+                <div key={v.en} className="px-3.5 py-2 flex items-center justify-between gap-2 text-sm">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <SpeakButton
+                      id={`reading-vocab-${activeReading.id}-${v.en}`}
+                      text={v.en}
+                      label={`نطق ${v.en}`}
+                      size="sm"
+                    />
+                    <span className="ltr font-medium text-slate-900 dark:text-neutral-100">{v.en}</span>
+                  </div>
+                  <span className="text-slate-600 dark:text-neutral-300 shrink-0">{v.ar}</span>
                 </div>
               ))}
             </div>

@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import { buildApiUrl, isStaticOnlyHost, isWorkerBaseUrl } from './api';
 import { buildAssetUrl } from './assetUrl';
 import {
+  checkBurstLimit,
   classifyUpstreamFailures,
   extractGeminiText,
   isOriginAllowed,
+  normalizeQuestionForCache,
   parseAllowedOrigins,
+  parseSecretList,
   readSecret,
+  resetBurstBucketsForTest,
   stripThinkTags,
 } from '../../cloudflare-worker/worker.js';
 
@@ -105,4 +109,29 @@ test('cloudflare worker CORS and response parser helpers work cleanly', () => {
     classifyUpstreamFailures([{ provider: 'groq/openai/gpt-oss-120b', status: undefined, reason: 'TIMEOUT' }]),
     'UPSTREAM_TIMEOUT'
   );
+});
+
+test('cloudflare worker multi-key rotation, cache normalization, and burst limiting work cleanly', () => {
+  const keys = parseSecretList(
+    { GROQ_API_KEY: 'gsk_primary', GROQ_API_KEYS: 'gsk_primary, gsk_backup1; "gsk_backup2"' },
+    'GROQ_API_KEY',
+    'GROQ_API_KEYS'
+  );
+  assert.deepEqual(keys, ['gsk_primary', 'gsk_backup1', 'gsk_backup2']);
+
+  // Arabic normalization ensures equivalent questions hit the same Edge Cache entry
+  const k1 = normalizeQuestionForCache('ما الفرق بين pain و sore؟', 'الوحدة الأولى', 'explain');
+  const k2 = normalizeQuestionForCache('مَا الفَرْقُ بين pain و sore?', 'الوحده الاولي', 'explain');
+  assert.equal(k1, k2);
+
+  // Per-IP burst guard enforces cap and resets after window passes
+  resetBurstBucketsForTest();
+  assert.equal(checkBurstLimit('1.2.3.4', 1000, 2, 60_000).allowed, true);
+  assert.equal(checkBurstLimit('1.2.3.4', 2000, 2, 60_000).allowed, true);
+  const blocked = checkBurstLimit('1.2.3.4', 3000, 2, 60_000);
+  assert.equal(blocked.allowed, false);
+  assert.ok(blocked.retryAfterSec >= 57);
+  // After 60s window expires, allowed again
+  assert.equal(checkBurstLimit('1.2.3.4', 62_000, 2, 60_000).allowed, true);
+  resetBurstBucketsForTest();
 });

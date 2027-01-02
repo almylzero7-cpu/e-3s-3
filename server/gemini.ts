@@ -20,10 +20,9 @@ export function isAnyAiConfigured(): boolean {
 }
 
 const GROQ_MODELS = [
-  'openai/gpt-oss-120b',
   'openai/gpt-oss-20b',
-  'qwen/qwen3-32b',
-  'llama-3.3-70b-versatile',
+  'openai/gpt-oss-120b',
+  'qwen/qwen3.8-27b',
 ];
 const OPENROUTER_MODELS = [
   'meta-llama/llama-3.3-70b-instruct:free',
@@ -48,43 +47,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   });
 }
 
-const LIBYAN_CURRICULUM_KNOWLEDGE = `
-المحتوى الرسمي المعتمد فقط (الوحدة الأولى — الصف الثالث الثانوي ليبيا):
-1. Lesson 1: Accidents (CB 8-9, WB 4-5)
-   - Treatment: Bandage, Cream, Medicine, Plaster, Pills
-   - Joints: Ankle, Elbow, Knee, Shoulder, Wrist
-   - Verbs: Breathe, Cough, Faint, Sneeze, Swallow
-   - Inside & outside body: Blood, Bones, Heart, Skin, Stomach
-   - الفرق بين pain (اسم بعد a/the)، sore (صفة بعد be is/are)، hurt (فعل ماضيه hurt، والمضارع المفرد hurts)
-   - WB 5.C: sneeze, sick, bleeding, hurts, broken, sore, pain, dizzy
-2. Lesson 4: A Man-made Killer (CB 12, WB 12-14 & 20)
-   - 114,000 smokers die yearly (~300/day). Highest age group: 20-24. Illegal under 18.
-   - 20% of 15-year-olds are regular smokers. Over 80% start as teenagers.
-   - Packet/day dies ~7 years earlier. ~450 young people under 18 start daily.
-   - UK Gov spends £30M anti-smoking campaigns + £41M help give up.
-   - More deaths than road accidents, poisoning, AIDS.
-   - Passive smoking = breathing in smoke near smokers (harms children). Smoke-free environment. Ban saves lives & money.
-3. Lesson 5: Healthy Habits (CB 13, WB 14-15)
-   - 8 hrs sleep; balanced diet (plenty of fruit/veg, avoid excessive salt/sugar/animal fat); never miss breakfast; exercise 3x/week for 1 hr or 20-min walk daily; >=1.5L water (tea/coffee/soft drinks are NOT water); dentist check-ups & brush 3x/day; not too much coffee (tea lowers blood pressure); don't smoke; test eyes once a year; vaccinations & malaria medication when travelling.
-4. Lesson 6: Now and Then (CB 14, WB 16-17) — Used to + Comparatives
-   - Affirmative: used to + inf (repeated past habits no longer true)
-   - Negative: didn't use to + inf
-   - Question: Did + Subject + use to + inf?
-   - Comparatives: adj-er / more adj + than ... used to be | (not) as + adj + as ... used to be. (films plural -> they used to be)
-5. Lesson 7: Eating Healthily (CB 15, WB 18-20) — Dr Samir Ramzi Article & Linking Words
-   - 60% of British people overweight -> risk of diabetes.
-   - Linking words: Giving opinions (In my opinion, I believe, Personally I think, Generally speaking), Listing points (Firstly, Let's start with, Secondly, Next, Furthermore, In addition, Finally), Discussing causes (One reason is that, Because of, This is caused by), Discussing results (As a result, Consequently, Therefore).
-   - WB 18.A: 1(b) people who have made themselves ill, 2(b) overweight/diabetes, 3(a) no longer take enough exercise, 4(c) destroying people's health, 5(a) unless they take proper care.
-6. Grammar Rules:
-   - Past Simple: finished actions; ed / irregular; negative didn't + inf; question Did + subj + inf; verb be -> was/were (not didn't be).
-   - Past Continuous: Subject + was/were + V-ing (I/He/She/It = was; You/We/They = were).
-   - Past Simple & Continuous together (WB 7.B): while/as + Past Continuous (longer); when/and/and then + Past Simple (shorter).
-   - Phrasal Verbs (WB 12.A, Tip 1): Noun object before OR after preposition (turn off the light / turn the light off). Pronoun object MUST come BEFORE preposition (turn it off, NOT turn off it).
-   - Negative Prefixes: un (any letter), il (l: legal, literate), ir (r: regular, replaceable), im (m/p: moral, proper, polite, possible, patient), in (convenient, correct, dependent, expensive, efficient).
-   - Quantifiers: some/any/a lot of/plenty of/enough (both countable & uncountable); a few/many (countable ONLY); a little/much (uncountable ONLY).
-7. Verb Tables: Regular & Irregular verbs (lie يكذب: lied/lied vs lie يتمدد/يرقد: lay/lain).
-8. Certificate Exam (أسئلة الشهادة — إعداد المعلمة Basmet Farah): 67 سؤالاً (1–37 صح وخطأ، 38–67 اختيار من متعدد).
-`;
+const LIBYAN_CURRICULUM_KNOWLEDGE = `الوحدة الأولى — ثالث ثانوي ليبيا (المحتوى الرسمي فقط):
+1) L1 Accidents (CB 8-9, WB 4-5): Treatment(Bandage,Cream,Medicine,Plaster,Pills); Joints(Ankle,Elbow,Knee,Shoulder,Wrist); Verbs(Breathe,Cough,Faint,Sneeze,Swallow); Body(Blood,Bones,Heart,Skin,Stomach). pain=اسم(a/the), sore=صفة(be is/are), hurt=فعل(past:hurt, 3rd:hurts). WB 5.C: sneeze,sick,bleeding,hurts,broken,sore,pain,dizzy.
+2) L4 Man-made Killer (CB 12, WB 12-14,20): 114,000 deaths/yr (~300/day); highest age 20-24; illegal <18; 20% of 15yo smoke; >80% start as teens; packet/day dies ~7yrs earlier; ~450 <18 start daily; UK spends £30M campaigns + £41M quit help; >road/poisoning/AIDS; passive smoking harms children; ban saves lives & money.
+3) L5 Healthy Habits (CB 13, WB 14-15): 8h sleep; balanced diet (fruit/veg, low salt/sugar/animal fat); never miss breakfast; exercise 3x/wk 1h or 20m daily walk; >=1.5L water (tea/coffee/soft drinks != water); brush 3x/day + dentist; limit coffee (tea lowers blood pressure); no smoking; yearly eye test; vaccinations & malaria meds when travelling.
+4) L6 Now & Then (CB 14, WB 16-17): used to+inf | didn't use to+inf | Did+S+use to+inf? Comparatives: adj-er/more adj than...used to be | (not) as+adj+as...used to be (films->they used to be).
+5) L7 Eating Healthily (CB 15, WB 18-20, Dr Samir Ramzi): 60% British overweight->diabetes risk. Linking: Opinion(In my opinion,I believe,Personally I think,Generally speaking); Listing(Firstly,Let's start with,Secondly,Next,Furthermore,In addition,Finally); Cause(One reason is that,Because of,This is caused by); Result(As a result,Consequently,Therefore). WB 18.A: 1b,2b,3a,4c,5a.
+6) Grammar: Past Simple(ed/irreg, didn't+inf, Did+S+inf, be->was/were); Past Cont(was/were+V-ing); while/as+Past Cont vs when/and/and then+Past Simple; Phrasal Verbs(noun before/after prep; pronoun MUST go before: turn it off); Prefixes: un, il(l:legal,literate), ir(r:regular,replaceable), im(m/p:moral,proper,polite,possible,patient), in(convenient,correct,dependent,expensive,efficient); Quantifiers: some/any/a lot of/plenty of/enough(both), a few/many(countable), a little/much(uncountable).
+7) Verbs: lie(يكذب)=lied/lied vs lie(يتمدد)=lay/lain. Certificate Exam: 67 Qs (1-37 T/F, 38-67 MCQ, teacher Basmet Farah).`;
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
@@ -98,6 +68,8 @@ async function callOpenAICompatible(params: {
   messages: ChatMessage[];
   extraHeaders?: Record<string, string>;
   timeoutMs?: number;
+  useMaxCompletionTokens?: boolean;
+  maxTokens?: number;
 }): Promise<string> {
   const res = await fetch(params.url, {
     method: 'POST',
@@ -109,10 +81,12 @@ async function callOpenAICompatible(params: {
     body: JSON.stringify({
       model: params.model,
       messages: params.messages,
-      temperature: 0.4,
-      max_tokens: 1100,
+      temperature: 0.35,
+      ...(params.useMaxCompletionTokens
+        ? { max_completion_tokens: params.maxTokens ?? 1400 }
+        : { max_tokens: params.maxTokens ?? 1100 }),
     }),
-    signal: AbortSignal.timeout(params.timeoutMs ?? 8000),
+    signal: AbortSignal.timeout(params.timeoutMs ?? 10000),
   });
 
   if (!res.ok) {
@@ -173,7 +147,7 @@ export async function askTutor(params: {
   }
 
   const systemInstruction = buildSystemInstruction(params.lessonContext, params.mode);
-  const recentHistory = params.history.slice(-6);
+  const recentHistory = params.history.slice(-4);
   const chatMessages: ChatMessage[] = [
     { role: 'system', content: systemInstruction },
     ...recentHistory.map((m) => ({
@@ -219,10 +193,10 @@ export async function askTutor(params: {
     return text;
   };
 
-  // 1) Primary fast model: gemini-3.5-flash-lite (~5s vs 25-48s on gemini-helium)
+  // 1) Primary fast model: gemini-3.5-flash-lite (22s timeout avoids premature kills during 14-18s bursts)
   if (process.env.GEMINI_API_KEY?.trim()) {
     try {
-      const text = await callGeminiModel('gemini-3.5-flash-lite', 12000, false);
+      const text = await callGeminiModel('gemini-3.5-flash-lite', 22000, false);
       if (text) return text;
     } catch (err) {
       const reason = err instanceof Error ? err.message.slice(0, 80) : 'error';
@@ -231,7 +205,7 @@ export async function askTutor(params: {
     }
   }
 
-  // 2) Secondary fast fallback: Groq (8s timeout per model)
+  // 2) Secondary fast fallback: Groq (10s timeout per model, fast-fail on 401/403)
   const groqKey = process.env.GROQ_API_KEY?.trim();
   if (groqKey) {
     for (const model of GROQ_MODELS) {
@@ -241,12 +215,15 @@ export async function askTutor(params: {
           apiKey: groqKey,
           model,
           messages: chatMessages,
-          timeoutMs: 8000,
+          timeoutMs: 10000,
+          useMaxCompletionTokens: true,
+          maxTokens: 1400,
         });
       } catch (err) {
         const reason = err instanceof Error ? err.message.slice(0, 80) : 'error';
         console.warn(`AI fallback: groq/${model} failed (${reason})`);
         failures.push(`groq/${model}:${reason}`);
+        if (reason === 'HTTP_401' || reason === 'HTTP_403') break;
       }
     }
   }

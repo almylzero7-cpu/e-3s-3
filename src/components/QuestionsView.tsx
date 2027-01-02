@@ -2,6 +2,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Eye, EyeOff, CheckCircle2, AlertTriangle, Search, MessageSquare } from 'lucide-react';
 import { QUESTIONS } from '../data/questions';
 import { ProgressSnapshot } from '../data/types';
+import { hasEnglishText } from '../utils/britishSpeech';
+import { SpeakButton, SpeechRateToggle } from './SpeakButton';
 
 interface QuestionsViewProps {
   initialFilter?: string;
@@ -121,6 +123,8 @@ export function QuestionsView({
           <AlertTriangle className="w-3.5 h-3.5" />
           <span className="tabular-nums">أخطائي فقط ({unresolvedCount})</span>
         </button>
+
+        <SpeechRateToggle className="justify-center shrink-0" />
       </div>
 
       {/* Results list */}
@@ -192,9 +196,18 @@ export function QuestionsView({
                 {q.promptAr && (
                   <p className="text-xs text-slate-500 dark:text-neutral-400">{q.promptAr}</p>
                 )}
-                <p className="ltr text-left text-base font-semibold text-slate-900 dark:text-neutral-100">
-                  {q.promptEn}
-                </p>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="ltr flex-1 min-w-0 text-left text-base font-semibold text-slate-900 dark:text-neutral-100 leading-relaxed">
+                    {q.promptEn}
+                  </p>
+                  <SpeakButton
+                    id={`bank-q-${q.id}`}
+                    text={q.promptEn}
+                    label="استماع للسؤال باللهجة البريطانية"
+                    size="md"
+                    variant="subtle"
+                  />
+                </div>
 
                 {q.options && (
                   <div dir="ltr" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-neutral-400">
@@ -230,10 +243,20 @@ export function QuestionsView({
 
                 {isRevealed && (
                   <div className="rounded-lg border border-teal-200 dark:border-teal-900/60 bg-teal-50/50 dark:bg-teal-950/20 p-4 space-y-1.5 text-sm">
-                    <p className="font-semibold text-teal-900 dark:text-teal-200">
-                      الإجابة الصحيحة:{' '}
-                      <span className="ltr font-bold">{q.answer}</span>
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-semibold text-teal-900 dark:text-teal-200">
+                        الإجابة الصحيحة:{' '}
+                        <span className="ltr font-bold">{q.answer}</span>
+                      </p>
+                      {hasEnglishText(q.answer) && (
+                        <SpeakButton
+                          id={`bank-ans-${q.id}`}
+                          text={q.answer}
+                          label="نطق الإجابة الصحيحة"
+                          size="sm"
+                        />
+                      )}
+                    </div>
                     <p className="text-slate-700 dark:text-neutral-200 leading-relaxed">
                       {q.explanationAr}
                     </p>

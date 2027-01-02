@@ -2,6 +2,8 @@ import { useState, useMemo } from 'react';
 import { Search, Shuffle, CheckCircle2, XCircle } from 'lucide-react';
 import { VERBS, VERB_NOTES_AR } from '../data/verbs';
 import { filterVerbs } from '../utils/quizLogic';
+import { formatVerbForSpeech } from '../utils/britishSpeech';
+import { SpeakButton, SpeechRateToggle } from './SpeakButton';
 
 export function VerbsView() {
   const [query, setQuery] = useState('');
@@ -71,6 +73,13 @@ export function VerbsView() {
             <span className="ltr text-lg font-bold font-mono-code text-slate-900 dark:text-neutral-100 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800">
               {drillVerb.base}
             </span>
+            <SpeakButton
+              id={`drill-base-${drillVerb.base}`}
+              text={drillVerb.base}
+              label="نطق الفعل باللهجة البريطانية"
+              size="md"
+              variant="outline"
+            />
             <span className="text-sm text-slate-600 dark:text-neutral-300">({drillVerb.ar})</span>
             <input
               type="text"
@@ -101,7 +110,7 @@ export function VerbsView() {
             )}
           </div>
           {drillChecked && (
-            <div className="flex items-center gap-2 text-sm font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
               {drillCorrect ? (
                 <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                   <CheckCircle2 className="w-4 h-4" />
@@ -115,6 +124,14 @@ export function VerbsView() {
                   </span>
                 </span>
               )}
+              <SpeakButton
+                id={`drill-all-${drillVerb.base}`}
+                text={formatVerbForSpeech(drillVerb.base, drillVerb.past, drillVerb.pp)}
+                label="نطق التصريفات الثلاثة"
+                showLabel
+                size="sm"
+                variant="outline"
+              />
             </div>
           )}
         </div>
@@ -169,6 +186,8 @@ export function VerbsView() {
             </button>
           ))}
         </div>
+
+        <SpeechRateToggle className="justify-center shrink-0" />
       </div>
 
       {/* Table */}
@@ -181,6 +200,7 @@ export function VerbsView() {
               <th className="px-4 py-3 font-semibold text-slate-700 dark:text-neutral-200">التصريف الثالث (P.P.)</th>
               <th className="px-4 py-3 font-semibold text-slate-700 dark:text-neutral-200">المعنى</th>
               <th className="px-4 py-3 font-semibold text-slate-700 dark:text-neutral-200">النوع</th>
+              <th className="px-3 py-3 font-semibold text-slate-700 dark:text-neutral-200 text-center w-14">نطق</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-neutral-800">
@@ -205,6 +225,15 @@ export function VerbsView() {
                 </td>
                 <td className="px-4 py-2.5 text-xs text-slate-500 dark:text-neutral-400">
                   {v.type === 'irregular' ? 'شاذ' : 'منتظم'}
+                </td>
+                <td className="px-3 py-2 text-center">
+                  <SpeakButton
+                    id={`verb-${v.base}`}
+                    text={formatVerbForSpeech(v.base, v.past, v.pp)}
+                    label={`نطق تصريفات الفعل ${v.base}`}
+                    size="sm"
+                    variant="subtle"
+                  />
                 </td>
               </tr>
             ))}

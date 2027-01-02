@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { CheckCircle2, XCircle, RotateCcw, HelpCircle } from 'lucide-react';
 import { QuestionItem } from '../data/types';
 import { isAnswerCorrect } from '../utils/quizLogic';
+import { hasEnglishText } from '../utils/britishSpeech';
+import { SpeakButton } from './SpeakButton';
 
 interface QuestionCardProps {
   question: QuestionItem;
@@ -126,9 +128,19 @@ export function QuestionCard({
           {question.promptAr}
         </p>
       )}
-      <p className="ltr text-base sm:text-lg font-semibold text-slate-900 dark:text-neutral-100 mb-4 leading-relaxed text-left">
-        {question.promptEn}
-      </p>
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <p className="ltr flex-1 min-w-0 text-base sm:text-lg font-semibold text-slate-900 dark:text-neutral-100 leading-relaxed text-left">
+          {question.promptEn}
+        </p>
+        <SpeakButton
+          id={`q-prompt-${question.id}`}
+          text={question.promptEn}
+          label="استماع للسؤال باللهجة البريطانية"
+          size="md"
+          variant="subtle"
+          className="mt-0.5"
+        />
+      </div>
 
       {/* MCQ / True-False / Fill with options */}
       {(question.type === 'mcq' || question.type === 'tf' || (question.type === 'fill' && question.options)) && (
@@ -267,28 +279,39 @@ export function QuestionCard({
               : 'border-rose-200 bg-rose-50/70 text-rose-950 dark:border-rose-900/70 dark:bg-rose-950/30 dark:text-rose-100'
           }`}
         >
-          <div className="flex items-center gap-2 font-semibold mb-1.5">
-            {solutionMode ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>
-                  الإجابة الصحيحة:{' '}
-                  <span className="ltr font-semibold underline decoration-dotted">{question.answer}</span>
-                </span>
-              </>
-            ) : isCorrectEffective ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>إجابة صحيحة! أحسنت.</span>
-              </>
-            ) : (
-              <>
-                <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                <span>
-                  إجابة غير صحيحة — الإجابة الصحيحة:{' '}
-                  <span className="ltr font-semibold underline decoration-dotted">{question.answer}</span>
-                </span>
-              </>
+          <div className="flex flex-wrap items-center justify-between gap-2 font-semibold mb-1.5">
+            <div className="flex items-center gap-2 min-w-0">
+              {solutionMode ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>
+                    الإجابة الصحيحة:{' '}
+                    <span className="ltr font-semibold underline decoration-dotted">{question.answer}</span>
+                  </span>
+                </>
+              ) : isCorrectEffective ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>إجابة صحيحة! أحسنت.</span>
+                </>
+              ) : (
+                <>
+                  <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                  <span>
+                    إجابة غير صحيحة — الإجابة الصحيحة:{' '}
+                    <span className="ltr font-semibold underline decoration-dotted">{question.answer}</span>
+                  </span>
+                </>
+              )}
+            </div>
+            {hasEnglishText(question.answer) && (
+              <SpeakButton
+                id={`q-ans-${question.id}`}
+                text={question.answer}
+                label="نطق الإجابة الصحيحة"
+                size="sm"
+                variant="ghost"
+              />
             )}
           </div>
           <p className="leading-relaxed text-slate-700 dark:text-neutral-200">{question.explanationAr}</p>

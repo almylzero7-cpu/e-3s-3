@@ -12,6 +12,7 @@ import { QUESTIONS } from '../data/questions';
 import { SOURCE_IMAGES } from '../data/sources';
 import { Lesson, ProgressSnapshot, SourceImage } from '../data/types';
 import { QuestionCard } from './QuestionCard';
+import { SpeakButton, SpeechRateToggle } from './SpeakButton';
 
 interface LessonsViewProps {
   initialLessonId?: string;
@@ -159,6 +160,7 @@ export function LessonsView({
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
+          <SpeechRateToggle />
           {linkedSources[0] && (
             <button
               type="button"
@@ -277,11 +279,19 @@ export function LessonsView({
                     </div>
                     <div className="divide-y divide-slate-100 dark:divide-neutral-800">
                       {group.items.map((item) => (
-                        <div key={item.en} className="px-4 py-2.5 flex items-center justify-between text-sm">
-                          <span className="ltr font-semibold text-slate-900 dark:text-neutral-100">
-                            {item.en}
-                          </span>
-                          <span className="text-slate-600 dark:text-neutral-300">{item.ar}</span>
+                        <div key={item.en} className="px-4 py-2 flex items-center justify-between gap-2 text-sm">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <SpeakButton
+                              id={`lesson-vocab-${activeLesson.id}-${item.en}`}
+                              text={item.en}
+                              label={`نطق ${item.en}`}
+                              size="sm"
+                            />
+                            <span className="ltr font-semibold text-slate-900 dark:text-neutral-100">
+                              {item.en}
+                            </span>
+                          </div>
+                          <span className="text-slate-600 dark:text-neutral-300 shrink-0">{item.ar}</span>
                         </div>
                       ))}
                     </div>
@@ -296,12 +306,21 @@ export function LessonsView({
                 {currentStep.bullets.map((b, i) => (
                   <div
                     key={i}
-                    className="rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/40 p-4 space-y-1"
+                    className="rounded-lg border border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/40 p-4 flex items-start justify-between gap-3"
                   >
-                    <p className="ltr text-left text-sm font-semibold text-slate-900 dark:text-neutral-100">
-                      {b.en}
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed">{b.ar}</p>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="ltr text-left text-sm font-semibold text-slate-900 dark:text-neutral-100">
+                        {b.en}
+                      </p>
+                      <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed">{b.ar}</p>
+                    </div>
+                    <SpeakButton
+                      id={`lesson-bullet-${currentStep.id}-${i}`}
+                      text={b.en}
+                      label="استماع باللهجة البريطانية"
+                      size="sm"
+                      variant="subtle"
+                    />
                   </div>
                 ))}
               </div>
@@ -311,11 +330,20 @@ export function LessonsView({
             {currentStep.examples && (
               <div className="divide-y divide-slate-100 dark:divide-neutral-800 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden">
                 {currentStep.examples.map((ex, i) => (
-                  <div key={i} className="p-4 space-y-1 bg-white dark:bg-[#212121]">
-                    <p className="ltr text-left text-sm sm:text-base font-medium text-slate-900 dark:text-neutral-100">
-                      {ex.en}
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-neutral-300">{ex.ar}</p>
+                  <div key={i} className="p-4 flex items-start justify-between gap-3 bg-white dark:bg-[#212121]">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="ltr text-left text-sm sm:text-base font-medium text-slate-900 dark:text-neutral-100">
+                        {ex.en}
+                      </p>
+                      <p className="text-sm text-slate-600 dark:text-neutral-300">{ex.ar}</p>
+                    </div>
+                    <SpeakButton
+                      id={`lesson-ex-${currentStep.id}-${i}`}
+                      text={ex.en}
+                      label="استماع للمثال باللهجة البريطانية"
+                      size="sm"
+                      variant="subtle"
+                    />
                   </div>
                 ))}
               </div>

@@ -26,6 +26,8 @@ import {
   parseMessageBlocks,
   type InlineSegment,
 } from '../utils/tutorFormatting';
+import { hasEnglishText } from '../utils/britishSpeech';
+import { SpeakButton } from './SpeakButton';
 
 interface ChatMessage {
   id?: number;
@@ -280,7 +282,7 @@ export function TutorPanel({
 
     const historyToSend = messages
       .filter((m) => m.role === 'user' || m.role === 'assistant')
-      .slice(-6)
+      .slice(-4)
       .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
 
     const tempUserMsg: ChatMessage = { role: 'user', content };
@@ -290,21 +292,36 @@ export function TutorPanel({
     cancelledByUserRef.current = false;
     const controller = new AbortController();
     abortRef.current = controller;
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
+    const timeoutId = setTimeout(() => controller.abort(), 35000);
 
     try {
-      const res = await fetch(apiUrl('/api/tutor'), {
+      const requestBody = JSON.stringify({
+        message: content,
+        contextKey,
+        lessonContext,
+        mode,
+        history: historyToSend,
+      });
+
+      let res = await fetch(apiUrl('/api/tutor'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: content,
-          contextKey,
-          lessonContext,
-          mode,
-          history: historyToSend,
-        }),
+        body: requestBody,
         signal: controller.signal,
       });
+
+      // Single fast silent retry on transient upstream blips (never retries 400/403/429 or user abort)
+      if ((res.status === 502 || res.status === 503 || res.status === 504) && !controller.signal.aborted) {
+        await new Promise((resolve) => setTimeout(resolve, 650));
+        if (!controller.signal.aborted) {
+          res = await fetch(apiUrl('/api/tutor'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: requestBody,
+            signal: controller.signal,
+          });
+        }
+      }
       const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
       const data = isJson ? await res.json() : null;
       if (!res.ok) {
@@ -614,6 +631,17 @@ export function TutorPanel({
                           </>
                         )}
                       </button>
+
+                      {hasEnglishText(m.content) && (
+                        <SpeakButton
+                          id={`tutor-en-${contextKey}-${m.id ?? idx}`}
+                          text={m.content}
+                          extractEnglish
+                          label="نطق الإنجليزية"
+                          showLabel
+                          size="sm"
+                        />
+                      )}
 
                       {isLastAssistant && !loading && (
                         <button

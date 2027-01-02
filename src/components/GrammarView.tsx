@@ -12,6 +12,7 @@ import { QUESTIONS } from '../data/questions';
 import { SOURCE_IMAGES } from '../data/sources';
 import { GrammarRule, ProgressSnapshot, SourceImage } from '../data/types';
 import { QuestionCard } from './QuestionCard';
+import { SpeakButton, SpeechRateToggle } from './SpeakButton';
 import { evaluateQuiz } from '../utils/quizLogic';
 
 interface GrammarViewProps {
@@ -187,6 +188,7 @@ export function GrammarView({
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
+          <SpeechRateToggle />
           {linkedSources[0] && (
             <button
               type="button"
@@ -258,9 +260,17 @@ export function GrammarView({
                 >
                   {f.formula}
                 </p>
-                <p className="ltr text-left text-sm font-medium text-slate-800 dark:text-neutral-200">
-                  {f.exampleEn}
-                </p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="ltr flex-1 min-w-0 text-left text-sm font-medium text-slate-800 dark:text-neutral-200">
+                    {f.exampleEn}
+                  </p>
+                  <SpeakButton
+                    id={`grammar-formula-${activeRule.id}-${f.labelEn}`}
+                    text={f.exampleEn}
+                    label="استماع للمثال باللهجة البريطانية"
+                    size="sm"
+                  />
+                </div>
                 <p className="text-xs text-slate-500 dark:text-neutral-400">{f.exampleAr}</p>
               </div>
             ))}
@@ -317,11 +327,20 @@ export function GrammarView({
           <h2 className="text-base font-bold text-slate-900 dark:text-neutral-100">أمثلة مترجمة من المنهج</h2>
           <div className="divide-y divide-slate-100 dark:divide-neutral-800 rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden">
             {activeRule.examples.map((ex, i) => (
-              <div key={i} className="px-4 py-3 space-y-1">
-                <p className="ltr text-left text-sm sm:text-base font-medium text-slate-900 dark:text-neutral-100">
-                  {ex.en}
-                </p>
-                <p className="text-sm text-slate-600 dark:text-neutral-300">{ex.ar}</p>
+              <div key={i} className="px-4 py-3 flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="ltr text-left text-sm sm:text-base font-medium text-slate-900 dark:text-neutral-100">
+                    {ex.en}
+                  </p>
+                  <p className="text-sm text-slate-600 dark:text-neutral-300">{ex.ar}</p>
+                </div>
+                <SpeakButton
+                  id={`grammar-ex-${activeRule.id}-${i}`}
+                  text={ex.en}
+                  label="استماع للمثال باللهجة البريطانية"
+                  size="sm"
+                  variant="subtle"
+                />
               </div>
             ))}
           </div>
@@ -354,11 +373,19 @@ export function GrammarView({
 
             <div className="rounded-xl border border-slate-200 dark:border-neutral-800 divide-y divide-slate-100 dark:divide-neutral-800 max-h-[420px] overflow-y-auto">
               {activeRule.extraDrills[activeDrillTab].items.map((item) => (
-                <div key={item.num} className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="ltr text-left text-sm font-medium text-slate-900 dark:text-neutral-100">
-                    {item.num}. {item.en}
-                  </span>
-                  <span className="text-xs text-slate-500 dark:text-neutral-400">{item.ar}</span>
+                <div key={item.num} className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <SpeakButton
+                      id={`grammar-drill-${activeRule.id}-${activeDrillTab}-${item.num}`}
+                      text={item.en}
+                      label={`استماع للجملة ${item.num}`}
+                      size="sm"
+                    />
+                    <span className="ltr text-left text-sm font-medium text-slate-900 dark:text-neutral-100">
+                      {item.num}. {item.en}
+                    </span>
+                  </div>
+                  <span className="text-xs text-slate-500 dark:text-neutral-400 shrink-0">{item.ar}</span>
                 </div>
               ))}
             </div>
@@ -374,9 +401,17 @@ export function GrammarView({
                 key={i}
                 className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-1.5"
               >
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                  <span className="ltr text-rose-700 dark:text-rose-400 line-through">{m.wrong}</span>
-                  <span className="ltr font-semibold text-emerald-700 dark:text-emerald-400">{m.correct}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span className="ltr text-rose-700 dark:text-rose-400 line-through">{m.wrong}</span>
+                    <span className="ltr font-semibold text-emerald-700 dark:text-emerald-400">{m.correct}</span>
+                  </div>
+                  <SpeakButton
+                    id={`grammar-mistake-${activeRule.id}-${i}`}
+                    text={m.correct}
+                    label="نطق الجملة الصحيحة"
+                    size="sm"
+                  />
                 </div>
                 <p className="text-xs text-slate-700 dark:text-neutral-300 leading-relaxed">{m.reasonAr}</p>
               </div>
